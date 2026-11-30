@@ -1,0 +1,60 @@
+package com.example.biblioteca_alexj.ui.admin;
+
+import android.content.Intent;
+import android.os.Bundle;
+import android.widget.TextView;
+import android.widget.Toast;
+
+import androidx.appcompat.app.AppCompatActivity;
+
+import com.example.biblioteca_alexj.MainActivity;
+import com.example.biblioteca_alexj.R;
+import com.example.biblioteca_alexj.ui.autores.ListaAutoresActivity;
+import com.example.biblioteca_alexj.ui.editoriales.ListaEditorialesActivity;
+import com.example.biblioteca_alexj.ui.libros.ListaLibrosActivity;
+import com.example.biblioteca_alexj.ui.login.LoginActivity;
+import com.example.biblioteca_alexj.ui.prestamos.ListaPrestamosActivity;
+import com.example.biblioteca_alexj.util.SesionUsuario;
+
+public class AdminInicioActivity extends AppCompatActivity {
+
+    @Override
+    protected void onCreate(Bundle savedInstanceState) {
+        super.onCreate(savedInstanceState);
+
+        SesionUsuario sesion = new SesionUsuario(this);
+        if (!sesion.esAdministrador()) {          // protección: solo administradores
+            startActivity(new Intent(this, MainActivity.class));
+            finish();
+            return;
+        }
+
+        setContentView(R.layout.activity_admin_inicio);
+
+        TextView tvBienvenida = findViewById(R.id.tvBienvenida);
+        tvBienvenida.setText("Hola, " + sesion.nombre());
+
+        findViewById(R.id.btnLibros).setOnClickListener(v ->
+                startActivity(new Intent(this, ListaLibrosActivity.class)));
+
+        findViewById(R.id.btnEditoriales).setOnClickListener(v ->
+                startActivity(new Intent(this, ListaEditorialesActivity.class)));
+
+        findViewById(R.id.btnAutores).setOnClickListener(v ->
+                startActivity(new Intent(this, ListaAutoresActivity.class)));
+
+        findViewById(R.id.btnUsuarios).setOnClickListener(v ->
+                Toast.makeText(this, "Disponible en el siguiente paso",
+                        Toast.LENGTH_SHORT).show());
+
+        findViewById(R.id.btnPrestamos).setOnClickListener(v ->
+                startActivity(new Intent(this, ListaPrestamosActivity.class)));
+
+        findViewById(R.id.btnCerrarSesion).setOnClickListener(v -> {
+            sesion.cerrar();
+            Intent intent = new Intent(this, LoginActivity.class);
+            intent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_CLEAR_TASK);
+            startActivity(intent);
+        });
+    }
+}

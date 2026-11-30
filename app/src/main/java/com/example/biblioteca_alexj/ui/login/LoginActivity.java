@@ -58,6 +58,14 @@ public class LoginActivity extends AppCompatActivity {
         });
 
         btnIngresar.setOnClickListener(v -> intentarIngresar());   // <- la línea que faltaba
+
+        etContrasena.setOnEditorActionListener((v, actionId, event) -> {
+            if (actionId == android.view.inputmethod.EditorInfo.IME_ACTION_DONE) {
+                intentarIngresar();
+                return true;
+            }
+            return false;
+        });
     }
 
     private void intentarIngresar() {

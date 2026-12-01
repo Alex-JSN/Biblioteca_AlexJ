@@ -16,14 +16,16 @@ import com.example.biblioteca_alexj.ui.login.LoginActivity;
 import com.example.biblioteca_alexj.ui.prestamos.ListaPrestamosActivity;
 import com.example.biblioteca_alexj.util.SesionUsuario;
 
-public class AdminInicioActivity extends AppCompatActivity {
-
+public class AdminInicioActivity extends AppCompatActivity
+{
     @Override
-    protected void onCreate(Bundle savedInstanceState) {
+    protected void onCreate(Bundle savedInstanceState)
+    {
         super.onCreate(savedInstanceState);
 
         SesionUsuario sesion = new SesionUsuario(this);
-        if (!sesion.esAdministrador()) {          // protección: solo administradores
+        if (!sesion.esAdministrador())
+        {          // protección: solo administradores
             startActivity(new Intent(this, MainActivity.class));
             finish();
             return;

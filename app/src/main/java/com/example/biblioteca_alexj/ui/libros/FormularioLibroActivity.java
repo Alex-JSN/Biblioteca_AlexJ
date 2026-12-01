@@ -111,6 +111,12 @@ public class FormularioLibroActivity extends AppCompatActivity {
 
         etEditorial.setOnClickListener(v -> elegirEditorial());
         etAutores.setOnClickListener(v -> elegirAutores());
+
+        ((com.google.android.material.textfield.TextInputLayout) findViewById(R.id.tilEditorial))
+                .setEndIconOnClickListener(v -> elegirEditorial());
+        ((com.google.android.material.textfield.TextInputLayout) findViewById(R.id.tilAutores))
+                .setEndIconOnClickListener(v -> elegirAutores());
+
         findViewById(R.id.btnPortada).setOnClickListener(v -> selectorPortada.launch("image/*"));
         findViewById(R.id.btnPdf).setOnClickListener(v -> selectorPdf.launch("application/pdf"));
         findViewById(R.id.btnCancelar).setOnClickListener(v -> finish());

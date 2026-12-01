@@ -17,17 +17,19 @@ import com.example.biblioteca_alexj.util.Archivos;
 import com.example.biblioteca_alexj.util.SesionUsuario;
 import com.google.android.material.dialog.MaterialAlertDialogBuilder;
 
-public class DetalleLibroActivity extends AppCompatActivity {
-
+public class DetalleLibroActivity extends AppCompatActivity
+{
     public static final String EXTRA_ISBN = "isbn";
 
     @Override
-    protected void onCreate(Bundle savedInstanceState) {
+    protected void onCreate(Bundle savedInstanceState)
+    {
         super.onCreate(savedInstanceState);
 
         SesionUsuario sesion = new SesionUsuario(this);
         String isbn = getIntent().getStringExtra(EXTRA_ISBN);
-        if (!sesion.haySesion() || isbn == null) {
+        if (!sesion.haySesion() || isbn == null)
+        {
             finish();
             return;
         }
@@ -67,18 +69,22 @@ public class DetalleLibroActivity extends AppCompatActivity {
                 tvEditorial.setText("Editorial: " + (nombre == null ? "sin editorial" : nombre)));
 
         repositorio.autoresDeLibro(isbn).observe(this, autores -> {
-            if (autores.isEmpty()) {
+            if (autores.isEmpty())
+            {
                 tvAutores.setText("Autores: sin autores registrados");
                 return;
             }
             StringBuilder texto = new StringBuilder("Autores: ");
-            for (int i = 0; i < autores.size(); i++) {
+            for (int i = 0; i < autores.size(); i++)
+            {
                 Autor autor = autores.get(i);
-                if (i > 0) {
+                if (i > 0)
+                {
                     texto.append(", ");
                 }
                 texto.append(autor.nombre).append(" ").append(autor.paterno);
-                if (autor.materno != null) {
+                if (autor.materno != null)
+                {
                     texto.append(" ").append(autor.materno);
                 }
             }

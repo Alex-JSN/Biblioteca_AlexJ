@@ -22,9 +22,8 @@ import com.google.android.material.dialog.MaterialAlertDialogBuilder;
 import java.util.ArrayList;
 import java.util.List;
 
-public class ListaPrestamosActivity extends AppCompatActivity
-        implements PrestamoAdaptador.Escuchador {
-
+public class ListaPrestamosActivity extends AppCompatActivity implements PrestamoAdaptador.Escuchador
+{
     private PrestamoRepositorio repositorio;
     private PrestamoAdaptador adaptador;
     private TextView tvVacio;
@@ -32,11 +31,13 @@ public class ListaPrestamosActivity extends AppCompatActivity
     private List<PrestamoDetalle> todos = new ArrayList<>();
 
     @Override
-    protected void onCreate(Bundle savedInstanceState) {
+    protected void onCreate(Bundle savedInstanceState)
+    {
         super.onCreate(savedInstanceState);
 
         SesionUsuario sesion = new SesionUsuario(this);
-        if (!sesion.haySesion()) {
+        if (!sesion.haySesion())
+        {
             startActivity(new Intent(this, MainActivity.class));
             finish();
             return;
@@ -57,7 +58,8 @@ public class ListaPrestamosActivity extends AppCompatActivity
         rv.setLayoutManager(new LinearLayoutManager(this));
         rv.setAdapter(adaptador);
 
-        if (admin) {
+        if (admin)
+        {
             View fab = findViewById(R.id.fabNuevo);
             fab.setVisibility(View.VISIBLE);
             fab.setOnClickListener(v ->
@@ -77,16 +79,22 @@ public class ListaPrestamosActivity extends AppCompatActivity
         cbPendientes.setOnCheckedChangeListener((boton, marcado) -> aplicarFiltro());
     }
 
-    private void aplicarFiltro() {
+    private void aplicarFiltro()
+    {
         List<PrestamoDetalle> visibles;
-        if (cbPendientes.isChecked()) {
+        if (cbPendientes.isChecked())
+        {
             visibles = new ArrayList<>();
-            for (PrestamoDetalle prestamo : todos) {
-                if (prestamo.devolucion == null) {
+            for (PrestamoDetalle prestamo : todos)
+            {
+                if (prestamo.devolucion == null)
+                {
                     visibles.add(prestamo);
                 }
             }
-        } else {
+        }
+        else
+        {
             visibles = todos;
         }
         adaptador.submitList(visibles);
@@ -94,14 +102,16 @@ public class ListaPrestamosActivity extends AppCompatActivity
     }
 
     @Override
-    public void alDevolver(PrestamoDetalle prestamo) {
+    public void alDevolver(PrestamoDetalle prestamo)
+    {
         new MaterialAlertDialogBuilder(this)
                 .setTitle("Registrar devolución")
                 .setMessage("¿Registrar la devolución de \"" + prestamo.titulo + "\"?")
                 .setNegativeButton("Cancelar", null)
                 .setPositiveButton("Registrar", (dialogo, cual) ->
                         repositorio.devolver(prestamo.idPrestamo, (exito, mensaje) -> {
-                            if (!exito) {
+                            if (!exito)
+                            {
                                 Toast.makeText(this, mensaje, Toast.LENGTH_LONG).show();
                             }
                         }))
@@ -109,14 +119,16 @@ public class ListaPrestamosActivity extends AppCompatActivity
     }
 
     @Override
-    public void alEliminar(PrestamoDetalle prestamo) {
+    public void alEliminar(PrestamoDetalle prestamo)
+    {
         new MaterialAlertDialogBuilder(this)
                 .setTitle("Eliminar préstamo")
                 .setMessage("¿Eliminar el préstamo de \"" + prestamo.titulo + "\"?")
                 .setNegativeButton("Cancelar", null)
                 .setPositiveButton("Eliminar", (dialogo, cual) ->
                         repositorio.eliminar(prestamo.idPrestamo, (exito, mensaje) -> {
-                            if (!exito) {
+                            if (!exito)
+                            {
                                 Toast.makeText(this, mensaje, Toast.LENGTH_LONG).show();
                             }
                         }))

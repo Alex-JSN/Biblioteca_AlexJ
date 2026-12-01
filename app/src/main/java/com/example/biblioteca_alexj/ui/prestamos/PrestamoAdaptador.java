@@ -62,9 +62,11 @@ public class PrestamoAdaptador extends ListAdapter<PrestamoDetalle, PrestamoAdap
 
         fila.tvTitulo.setText(prestamo.titulo);
         fila.tvFechas.setText("Salida: " + Fechas.mostrar(prestamo.salida));
-        fila.tvEstado.setText(prestamo.devolucion == null
+        boolean pendiente = prestamo.devolucion == null;
+        fila.tvEstado.setText(pendiente
                 ? "Sin devolver"
                 : "Devuelto el " + Fechas.mostrar(prestamo.devolucion));
+        fila.tvEstado.setTextColor(pendiente ? 0xFFE65100 : 0xFF2E7D32);   // naranja / verde
 
         // Solo el administrador ve el usuario y los botones
         fila.tvUsuario.setVisibility(modoAdmin ? View.VISIBLE : View.GONE);

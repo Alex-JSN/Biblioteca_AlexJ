@@ -22,24 +22,25 @@ import com.google.android.material.textfield.TextInputEditText;
 import java.util.ArrayList;
 import java.util.List;
 
-public class FormularioPrestamoActivity extends AppCompatActivity {
-
+public class FormularioPrestamoActivity extends AppCompatActivity
+{
     private PrestamoRepositorio repositorio;
     private TextInputEditText etUsuario;
     private TextInputEditText etLibro;
     private TextView tvError;
     private Button btnGuardar;
-
     private List<Usuario> usuarios = new ArrayList<>();
     private List<Libro> libros = new ArrayList<>();
     private String claveSeleccionada;
     private String isbnSeleccionado;
 
     @Override
-    protected void onCreate(Bundle savedInstanceState) {
+    protected void onCreate(Bundle savedInstanceState)
+    {
         super.onCreate(savedInstanceState);
 
-        if (!new SesionUsuario(this).esAdministrador()) {   // protección: solo administradores
+        if (!new SesionUsuario(this).esAdministrador())
+        {   // protección: solo administradores
             startActivity(new Intent(this, MainActivity.class));
             finish();
             return;
@@ -62,18 +63,22 @@ public class FormularioPrestamoActivity extends AppCompatActivity {
         new LibroRepositorio(this).listar().observe(this, lista -> libros = lista);
     }
 
-    private void elegirUsuario() {
-        if (usuarios.isEmpty()) {
+    private void elegirUsuario()
+    {
+        if (usuarios.isEmpty())
+        {
             mostrarError("No hay usuarios registrados.");
             return;
         }
 
         String[] nombres = new String[usuarios.size()];
         int actual = -1;
-        for (int i = 0; i < usuarios.size(); i++) {
+        for (int i = 0; i < usuarios.size(); i++)
+        {
             Usuario usuario = usuarios.get(i);
             nombres[i] = usuario.nombre + " " + usuario.paterno + " (" + usuario.claveUsuario + ")";
-            if (usuario.claveUsuario.equals(claveSeleccionada)) {
+            if (usuario.claveUsuario.equals(claveSeleccionada))
+            {
                 actual = i;
             }
         }
@@ -89,18 +94,22 @@ public class FormularioPrestamoActivity extends AppCompatActivity {
                 .show();
     }
 
-    private void elegirLibro() {
-        if (libros.isEmpty()) {
+    private void elegirLibro()
+    {
+        if (libros.isEmpty())
+        {
             mostrarError("No hay libros registrados.");
             return;
         }
 
         String[] titulos = new String[libros.size()];
         int actual = -1;
-        for (int i = 0; i < libros.size(); i++) {
+        for (int i = 0; i < libros.size(); i++)
+        {
             Libro libro = libros.get(i);
             titulos[i] = libro.titulo + " (" + libro.isbn + ")";
-            if (libro.isbn.equals(isbnSeleccionado)) {
+            if (libro.isbn.equals(isbnSeleccionado))
+            {
                 actual = i;
             }
         }
@@ -116,21 +125,38 @@ public class FormularioPrestamoActivity extends AppCompatActivity {
                 .show();
     }
 
-    private void guardar() {
+    private void guardar()
+    {
         tvError.setVisibility(View.GONE);
+
+        if (claveSeleccionada == null)
+        {
+            mostrarError("Elige un usuario.");
+            return;
+        }
+        if (isbnSeleccionado == null)
+        {
+            mostrarError("Elige un libro.");
+            return;
+        }
+
         btnGuardar.setEnabled(false);   // evita registrar dos veces con un doble toque
 
         repositorio.prestar(claveSeleccionada, isbnSeleccionado, (exito, mensaje) -> {
-            if (exito) {
+            if (exito)
+            {
                 finish();
-            } else {
+            }
+            else
+            {
                 btnGuardar.setEnabled(true);
                 mostrarError(mensaje);
             }
         });
     }
 
-    private void mostrarError(String mensaje) {
+    private void mostrarError(String mensaje)
+    {
         tvError.setText(mensaje);
         tvError.setVisibility(View.VISIBLE);
     }

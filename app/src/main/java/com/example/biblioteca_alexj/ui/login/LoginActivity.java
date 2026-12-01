@@ -19,8 +19,8 @@ import com.google.android.material.button.MaterialButton;
 import com.google.android.material.textfield.TextInputEditText;
 import com.google.android.material.textfield.TextInputLayout;
 
-public class LoginActivity extends AppCompatActivity {
-
+public class LoginActivity extends AppCompatActivity
+{
     private TextInputLayout tilCorreo;
     private TextInputLayout tilContrasena;
     private TextInputEditText etCorreo;
@@ -30,7 +30,8 @@ public class LoginActivity extends AppCompatActivity {
     private AutenticacionRepositorio autenticacion;
 
     @Override
-    protected void onCreate(Bundle savedInstanceState) {
+    protected void onCreate(Bundle savedInstanceState)
+    {
         super.onCreate(savedInstanceState);
         setContentView(R.layout.activity_login);
 
@@ -45,14 +46,17 @@ public class LoginActivity extends AppCompatActivity {
 
         // TEMPORAL: crea los datos de prueba. Se elimina cuando exista la API
         BaseDatos.EJECUTOR.execute(() -> {
-            try {
+            try
+            {
                 BaseDatos bd = BaseDatos.obtener(getApplicationContext());
                 DatosPrueba.sembrar(bd);
                 DatosPrueba.sembrarLibros(getApplicationContext(), bd);
                 DatosPrueba.sembrarLibros(getApplicationContext(), bd);
                 DatosPrueba.sembrarPdf(getApplicationContext());
                 android.util.Log.d("LoginDebug", "siembra terminada");
-            } catch (Exception e) {
+            }
+            catch (Exception e)
+            {
                 android.util.Log.e("LoginDebug", "falló la siembra", e);
             }
         });
@@ -60,7 +64,8 @@ public class LoginActivity extends AppCompatActivity {
         btnIngresar.setOnClickListener(v -> intentarIngresar());   // <- la línea que faltaba
 
         etContrasena.setOnEditorActionListener((v, actionId, event) -> {
-            if (actionId == android.view.inputmethod.EditorInfo.IME_ACTION_DONE) {
+            if (actionId == android.view.inputmethod.EditorInfo.IME_ACTION_DONE)
+            {
                 intentarIngresar();
                 return true;
             }
@@ -68,7 +73,8 @@ public class LoginActivity extends AppCompatActivity {
         });
     }
 
-    private void intentarIngresar() {
+    private void intentarIngresar()
+    {
         String correo = etCorreo.getText() == null ? "" : etCorreo.getText().toString().trim();
         // La contraseña no se recorta: los espacios pueden ser parte de ella
         String contrasena = etContrasena.getText() == null ? "" : etContrasena.getText().toString();
@@ -76,11 +82,13 @@ public class LoginActivity extends AppCompatActivity {
         tilCorreo.setError(null);
         tilContrasena.setError(null);
 
-        if (correo.isEmpty()) {
+        if (correo.isEmpty())
+        {
             tilCorreo.setError("Escribe tu correo");
             return;
         }
-        if (contrasena.isEmpty()) {
+        if (contrasena.isEmpty())
+        {
             tilContrasena.setError("Escribe tu contraseña");
             return;
         }
@@ -88,20 +96,25 @@ public class LoginActivity extends AppCompatActivity {
         mostrarCargando(true);
         autenticacion.iniciarSesion(correo, contrasena, (exito, mensaje) -> {
             mostrarCargando(false);
-            if (exito) {
+            if (exito)
+            {
                 irAlInicio();
-            } else {
+            }
+            else
+            {
                 Toast.makeText(this, mensaje, Toast.LENGTH_LONG).show();
             }
         });
     }
 
-    private void mostrarCargando(boolean cargando) {
+    private void mostrarCargando(boolean cargando)
+    {
         progreso.setVisibility(cargando ? View.VISIBLE : View.GONE);
         btnIngresar.setEnabled(!cargando);
     }
 
-    private void irAlInicio() {
+    private void irAlInicio()
+    {
         SesionUsuario sesion = new SesionUsuario(this);
         Class<?> destino = sesion.esAdministrador()
                 ? AdminInicioActivity.class

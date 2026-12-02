@@ -97,6 +97,12 @@ public class LoginActivity extends AppCompatActivity
     private void irAlInicio()
     {
         SesionUsuario sesion = new SesionUsuario(this);
+
+        if (sesion.entroSinConexion()) {
+            Toast.makeText(this, "Entraste sin conexión. Tus cambios se enviarán cuando haya internet.",
+                    Toast.LENGTH_LONG).show();
+        }
+
         Class<?> destino = sesion.esAdministrador()
                 ? AdminInicioActivity.class
                 : AlumnoInicioActivity.class;

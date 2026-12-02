@@ -194,5 +194,43 @@
             </com.google.android.material.card.MaterialCardView>
 
         </GridLayout>
+
+        <!-- SINCRONIZACIÓN -->
+        <TextView
+            android:id="@+id/tvSync"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginStart="8dp"
+            android:layout_marginTop="16dp"
+            android:layout_marginEnd="8dp"
+            android:textColor="?android:attr/textColorSecondary" />
+
+        <com.google.android.material.button.MaterialButton
+            android:id="@+id/btnSincronizar"
+            style="?attr/materialButtonOutlinedStyle"
+            android:layout_width="match_parent"
+            android:layout_height="56dp"
+            android:layout_marginStart="8dp"
+            android:layout_marginTop="8dp"
+            android:layout_marginEnd="8dp"
+            android:text="Sincronizar ahora"
+            android:textAllCaps="false"
+            app:cornerRadius="28dp"
+            app:icon="@drawable/ic_sincronizar"
+            app:iconGravity="textStart" />
+
+        <com.google.android.material.button.MaterialButton
+            android:id="@+id/btnBorrarDatos"
+            style="@style/Widget.MaterialComponents.Button.TextButton"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_margin="8dp"
+            android:text="Borrar datos de este teléfono"
+            android:textAllCaps="false"
+            android:textColor="?attr/colorError"
+            app:icon="@drawable/ic_eliminar"
+            app:iconGravity="textStart"
+            app:iconTint="?attr/colorError" />
+
     </LinearLayout>
 </ScrollView>

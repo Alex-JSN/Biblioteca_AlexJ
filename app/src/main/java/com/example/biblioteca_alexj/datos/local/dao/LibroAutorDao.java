@@ -38,4 +38,7 @@ public interface LibroAutorDao
 
     @Query("UPDATE libros_autores SET SyncPendiente = 0 WHERE ISBN = :isbn AND IdAutor = :idAutor")
     void marcarSincronizado(String isbn, String idAutor);
+
+    @Query("SELECT * FROM libros_autores WHERE ISBN = :isbn AND IdAutor = :idAutor")
+    LibroAutor obtener(String isbn, String idAutor);
 }

@@ -57,4 +57,7 @@ public interface LibroDao
     @Query("SELECT e.Editorial FROM editoriales e " +
             "INNER JOIN libros l ON l.IdEditorial = e.IdEditorial WHERE l.ISBN = :isbn")
     LiveData<String> observarNombreEditorial(String isbn);
+
+    @Query("SELECT * FROM libros")
+    List<Libro> todos();
 }

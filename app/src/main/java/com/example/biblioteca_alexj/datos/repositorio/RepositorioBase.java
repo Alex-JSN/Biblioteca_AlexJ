@@ -4,6 +4,7 @@ import android.content.Context;
 import android.util.Log;
 
 import com.example.biblioteca_alexj.datos.local.BaseDatos;
+import com.example.biblioteca_alexj.sincronizacion.Sincronizacion;
 import com.example.biblioteca_alexj.util.HiloPrincipal;
 
 public abstract class RepositorioBase
@@ -40,6 +41,10 @@ public abstract class RepositorioBase
                 error = "Ocurrió un error inesperado. Intenta de nuevo.";
             }
             final String mensaje = error;
+            if (mensaje == null)
+            {
+                Sincronizacion.pedirSincronizacion(contexto);   // se guardó algo: a sincronizar
+            }
             HiloPrincipal.ejecutar(() -> {
                 if (resultado != null)
                 {

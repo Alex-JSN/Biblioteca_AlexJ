@@ -27,11 +27,11 @@ import java.io.IOException;
 public class LectorPdfActivity extends AppCompatActivity
 {
     public static final String EXTRA_ISBN = "isbn";
-
     private RecyclerView rv;
     private ProgressBar progreso;
     private TextView tvPagina;
     private PaginaPdfAdaptador adaptador;
+    private LibroRepositorio repositorio;
 
     @Override
     protected void onCreate(Bundle savedInstanceState)
@@ -60,7 +60,7 @@ public class LectorPdfActivity extends AppCompatActivity
             }
         });
 
-        LibroRepositorio repositorio = new LibroRepositorio(this);
+        repositorio = new LibroRepositorio(this);
         repositorio.observar(isbn).observe(this, libro -> {
             if (libro != null)
             {
@@ -82,27 +82,35 @@ public class LectorPdfActivity extends AppCompatActivity
                 });
     }
 
-    private void abrir(String nombrePdf)
-    {
+    private void abrir(String nombrePdf) {
         File archivo = Archivos.pdf(this, nombrePdf);
-        if (!archivo.exists())
-        {
-            avisarYCerrar("Este PDF todavía no está en el dispositivo.");
+        if (archivo.exists()) {
+            abrirArchivo(archivo);
             return;
         }
+
+        // El PDF todavía no está en el teléfono: se descarga ahora
+        Toast.makeText(this, "Descargando el libro...", Toast.LENGTH_SHORT).show();
+        repositorio.descargarPdf(nombrePdf, (nombre, error) -> {
+            if (error != null) {
+                avisarYCerrar(error);
+            } else {
+                abrirArchivo(archivo);
+            }
+        });
+    }
+
+    private void abrirArchivo(File archivo) {
         int ancho = getResources().getDisplayMetrics().widthPixels;
 
         // Abrir el PDF lee el archivo: se hace en segundo plano
         BaseDatos.EJECUTOR.execute(() -> {
             ParcelFileDescriptor descriptor = null;
             PdfRenderer renderer = null;
-            try
-            {
+            try {
                 descriptor = ParcelFileDescriptor.open(archivo, ParcelFileDescriptor.MODE_READ_ONLY);
                 renderer = new PdfRenderer(descriptor);   // falla con PDF protegidos con contraseña
-            }
-            catch (Exception e)
-            {
+            } catch (Exception e) {
                 Log.e("LectorPdf", "No se pudo abrir el PDF", e);
                 cerrarSilencioso(descriptor);
                 HiloPrincipal.ejecutar(() -> avisarYCerrar("No se pudo abrir el PDF."));
@@ -112,8 +120,7 @@ public class LectorPdfActivity extends AppCompatActivity
             final ParcelFileDescriptor descriptorFinal = descriptor;
             final PdfRenderer rendererFinal = renderer;
             HiloPrincipal.ejecutar(() -> {
-                if (isDestroyed())
-                {
+                if (isDestroyed()) {
                     rendererFinal.close();
                     cerrarSilencioso(descriptorFinal);
                     return;

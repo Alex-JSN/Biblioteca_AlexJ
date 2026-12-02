@@ -23,6 +23,9 @@ import java.util.HashSet;
 import java.util.List;
 import java.util.Set;
 
+import com.example.biblioteca_alexj.sincronizacion.Descargas;
+import com.example.biblioteca_alexj.sincronizacion.SesionVencidaException;
+
 public class LibroRepositorio extends RepositorioBase
 {
     public LibroRepositorio(Context contexto)
@@ -236,6 +239,22 @@ public class LibroRepositorio extends RepositorioBase
                         "Solo puedes leer este libro mientras tengas el préstamo sin devolver.");
             }
             return libro.pdf;
+        });
+    }
+
+    // Baja el PDF del servidor si todavía no está en el teléfono
+    public void descargarPdf(String nombre, ResultadoArchivo resultado) {
+        importar(resultado, () -> {
+            try {
+                Descargas.pdf(contexto, nombre);
+            } catch (java.io.IOException e) {
+                throw new ArchivoException(
+                        "No se pudo descargar el PDF. Revisa tu conexión a internet.");
+            } catch (SesionVencidaException e) {
+                throw new ArchivoException(
+                        "Tu sesión en el servidor venció. Cierra sesión e inicia de nuevo con internet.");
+            }
+            return nombre;
         });
     }
 }

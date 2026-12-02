@@ -23,40 +23,46 @@ import java.util.HashSet;
 import java.util.List;
 import java.util.Set;
 
-public class LibroRepositorio extends RepositorioBase {
-
-    public LibroRepositorio(Context contexto) {
+public class LibroRepositorio extends RepositorioBase
+{
+    public LibroRepositorio(Context contexto)
+    {
         super(contexto);
     }
 
-    public LiveData<List<Libro>> listar() {
+    public LiveData<List<Libro>> listar()
+    {
         return bd.libroDao().listar();
     }
 
-    public LiveData<List<Libro>> buscar(String texto) {
+    public LiveData<List<Libro>> buscar(String texto)
+    {
         return bd.libroDao().buscar(limpiar(texto));
     }
 
-    public LiveData<List<Libro>> buscarDeUsuario(String claveUsuario, String texto) {
+    public LiveData<List<Libro>> buscarDeUsuario(String claveUsuario, String texto)
+    {
         return bd.libroDao().buscarDeUsuario(claveUsuario, limpiar(texto));
     }
 
-    public LiveData<Libro> observar(String isbn) {
+    public LiveData<Libro> observar(String isbn)
+    {
         return bd.libroDao().observar(isbn);
     }
 
-    public LiveData<String> nombreEditorial(String isbn) {
+    public LiveData<String> nombreEditorial(String isbn)
+    {
         return bd.libroDao().observarNombreEditorial(isbn);
     }
 
-    public LiveData<List<Autor>> autoresDeLibro(String isbn) {
+    public LiveData<List<Autor>> autoresDeLibro(String isbn)
+    {
         return bd.libroAutorDao().autoresDeLibro(isbn);
     }
 
     // esNuevo = true registra un libro; false edita uno existente
-    public void guardar(boolean esNuevo, String isbn, String titulo, String edicion,
-                        String portada, String pdf, String idEditorial,
-                        List<String> idsAutores, Resultado resultado) {
+    public void guardar(boolean esNuevo, String isbn, String titulo, String edicion, String portada, String pdf, String idEditorial, List<String> idsAutores, Resultado resultado)
+    {
         ejecutar(resultado, () -> {
             String isbnLimpio = limpiar(isbn);
             String tituloLimpio = limpiar(titulo);
@@ -78,17 +84,21 @@ public class LibroRepositorio extends RepositorioBase {
                     "Selecciona una editorial válida.");
 
             List<String> autores = (idsAutores == null) ? new ArrayList<>() : idsAutores;
-            for (String idAutor : autores) {
+            for (String idAutor : autores)
+            {
                 Autor autor = bd.autorDao().obtener(idAutor);
                 exigir(autor != null && autor.eliminado == 0,
                         "Uno de los autores seleccionados no existe.");
             }
 
             Libro existente = bd.libroDao().obtener(isbnLimpio);
-            if (esNuevo) {
+            if (esNuevo)
+            {
                 exigir(existente == null || existente.eliminado == 1,
                         "Ya existe un libro con ese ISBN.");
-            } else {
+            }
+            else
+            {
                 exigir(existente != null && existente.eliminado == 0,
                         "El libro no existe.");
             }
@@ -97,7 +107,8 @@ public class LibroRepositorio extends RepositorioBase {
             Libro libro = (existente != null) ? existente : new Libro();
 
             // Si cambió el PDF, la copia descargada ya no sirve
-            if (!pdfLimpio.equals(libro.pdf)) {
+            if (!pdfLimpio.equals(libro.pdf))
+            {
                 libro.pdfLocal = null;
             }
 
@@ -119,7 +130,8 @@ public class LibroRepositorio extends RepositorioBase {
         });
     }
 
-    public void eliminar(String isbn, Resultado resultado) {
+    public void eliminar(String isbn, Resultado resultado)
+    {
         ejecutar(resultado, () -> {
             exigir(bd.libroDao().contarPrestamosActivos(isbn) == 0,
                     "No se puede eliminar: el libro tiene préstamos sin devolver.");
@@ -128,28 +140,35 @@ public class LibroRepositorio extends RepositorioBase {
     }
 
     // Deja en la base exactamente los autores seleccionados
-    private void sincronizarAutores(String isbn, List<String> idsSeleccionados) {
+    private void sincronizarAutores(String isbn, List<String> idsSeleccionados)
+    {
         String ahora = Fechas.ahoraUtc();
         Set<String> seleccion = new HashSet<>(idsSeleccionados);
         Set<String> yaExisten = new HashSet<>();
 
-        for (LibroAutor relacion : bd.libroAutorDao().relacionesDeLibro(isbn)) {
+        for (LibroAutor relacion : bd.libroAutorDao().relacionesDeLibro(isbn))
+        {
             yaExisten.add(relacion.idAutor);
             boolean debeEstar = seleccion.contains(relacion.idAutor);
 
-            if (debeEstar && relacion.eliminado == 1) {
+            if (debeEstar && relacion.eliminado == 1)
+            {
                 // Estaba quitado y se vuelve a agregar
                 relacion.eliminado = 0;
                 relacion.actualizadoEn = ahora;
                 relacion.syncPendiente = 1;
                 bd.libroAutorDao().guardar(relacion);
-            } else if (!debeEstar && relacion.eliminado == 0) {
+            }
+            else if (!debeEstar && relacion.eliminado == 0)
+            {
                 bd.libroAutorDao().quitar(isbn, relacion.idAutor, ahora);
             }
         }
 
-        for (String idAutor : seleccion) {
-            if (!yaExisten.contains(idAutor)) {
+        for (String idAutor : seleccion)
+        {
+            if (!yaExisten.contains(idAutor))
+            {
                 LibroAutor nueva = new LibroAutor();
                 nueva.isbn = isbn;
                 nueva.idAutor = idAutor;
@@ -161,29 +180,38 @@ public class LibroRepositorio extends RepositorioBase {
         }
     }
 
-    public void importarPortada(Uri uri, ResultadoArchivo resultado) {
+    public void importarPortada(Uri uri, ResultadoArchivo resultado)
+    {
         importar(resultado, () -> Archivos.importarPortada(contexto, uri));
     }
 
-    public void importarPdf(Uri uri, ResultadoArchivo resultado) {
+    public void importarPdf(Uri uri, ResultadoArchivo resultado)
+    {
         importar(resultado, () -> Archivos.importarPdf(contexto, uri));
     }
 
-    private interface Importacion {
+    private interface Importacion
+    {
         String ejecutar() throws Exception;
     }
 
     // Copiar archivos es trabajo pesado: va en segundo plano
     // Copiar archivos o validar permisos: va en segundo plano
-    private void importar(ResultadoArchivo resultado, Importacion importacion) {
+    private void importar(ResultadoArchivo resultado, Importacion importacion)
+    {
         BaseDatos.EJECUTOR.execute(() -> {
             String nombre = null;
             String error = null;
-            try {
+            try
+            {
                 nombre = importacion.ejecutar();
-            } catch (ReglaException | ArchivoException e) {
+            }
+            catch (ReglaException | ArchivoException e)
+            {
                 error = e.getMessage();
-            } catch (Exception e) {
+            }
+            catch (Exception e)
+            {
                 Log.e("Repositorio", "No se pudo completar la operación", e);
                 error = "No se pudo leer el archivo.";
             }
@@ -195,12 +223,14 @@ public class LibroRepositorio extends RepositorioBase {
 
     // Si puede leer, devuelve el nombre del archivo PDF del libro
     public void autorizarLectura(String claveUsuario, boolean esAdministrador,
-                                 String isbn, ResultadoArchivo resultado) {
+                                 String isbn, ResultadoArchivo resultado)
+    {
         importar(resultado, () -> {
             Libro libro = bd.libroDao().obtener(isbn);
             exigir(libro != null && libro.eliminado == 0, "El libro no existe.");
 
-            if (!esAdministrador) {
+            if (!esAdministrador)
+            {
                 exigir(claveUsuario != null
                                 && bd.prestamoDao().contarActivosDeUsuarioYLibro(claveUsuario, isbn) > 0,
                         "Solo puedes leer este libro mientras tengas el préstamo sin devolver.");

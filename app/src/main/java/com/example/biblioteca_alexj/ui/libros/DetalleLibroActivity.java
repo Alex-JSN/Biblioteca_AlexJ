@@ -48,7 +48,8 @@ public class DetalleLibroActivity extends AppCompatActivity
 
         // Si el libro se elimina (o no existe), la pantalla se cierra sola
         repositorio.observar(isbn).observe(this, libro -> {
-            if (libro == null) {
+            if (libro == null)
+            {
                 finish();
                 return;
             }
@@ -98,7 +99,8 @@ public class DetalleLibroActivity extends AppCompatActivity
         });
 
         // Eliminar: solo para el administrador
-        if (sesion.esAdministrador()) {
+        if (sesion.esAdministrador())
+        {
             View btnEditar = findViewById(R.id.btnEditar);
             btnEditar.setVisibility(View.VISIBLE);
             btnEditar.setOnClickListener(v -> {

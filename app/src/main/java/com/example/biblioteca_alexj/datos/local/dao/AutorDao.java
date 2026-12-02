@@ -10,8 +10,8 @@ import com.example.biblioteca_alexj.datos.local.entidad.Autor;
 import java.util.List;
 
 @Dao
-public interface AutorDao {
-
+public interface AutorDao
+{
     @Upsert
     void guardar(Autor autor);
 

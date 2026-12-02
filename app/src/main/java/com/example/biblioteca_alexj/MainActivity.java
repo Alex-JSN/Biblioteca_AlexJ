@@ -10,19 +10,25 @@ import com.example.biblioteca_alexj.ui.alumno.AlumnoInicioActivity;
 import com.example.biblioteca_alexj.ui.login.LoginActivity;
 import com.example.biblioteca_alexj.util.SesionUsuario;
 
-public class MainActivity extends AppCompatActivity {
-
+public class MainActivity extends AppCompatActivity
+{
     @Override
-    protected void onCreate(Bundle savedInstanceState) {
+    protected void onCreate(Bundle savedInstanceState)
+    {
         super.onCreate(savedInstanceState);
 
         SesionUsuario sesion = new SesionUsuario(this);
         Intent destino;
-        if (!sesion.haySesion()) {
+        if (!sesion.haySesion())
+        {
             destino = new Intent(this, LoginActivity.class);
-        } else if (sesion.esAdministrador()) {
+        }
+        else if (sesion.esAdministrador())
+        {
             destino = new Intent(this, AdminInicioActivity.class);
-        } else {
+        }
+        else
+        {
             destino = new Intent(this, AlumnoInicioActivity.class);
         }
 

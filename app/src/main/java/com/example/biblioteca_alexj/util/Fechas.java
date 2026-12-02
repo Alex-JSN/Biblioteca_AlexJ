@@ -22,8 +22,10 @@ public class Fechas
         return formato.format(new Date());
     }
 
-    public static String mostrar(String iso) {
-        if (iso == null || iso.length() != 10) {
+    public static String mostrar(String iso)
+    {
+        if (iso == null || iso.length() != 10)
+        {
             return iso;
         }
         return iso.substring(8, 10) + "/" + iso.substring(5, 7) + "/" + iso.substring(0, 4);

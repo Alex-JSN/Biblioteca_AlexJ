@@ -21,18 +21,19 @@ import com.google.android.material.dialog.MaterialAlertDialogBuilder;
 import com.google.android.material.textfield.TextInputEditText;
 import com.google.android.material.textfield.TextInputLayout;
 
-public class ListaEditorialesActivity extends AppCompatActivity
-        implements EditorialAdaptador.Escuchador {
-
+public class ListaEditorialesActivity extends AppCompatActivity implements EditorialAdaptador.Escuchador
+{
     private EditorialRepositorio repositorio;
     private EditorialAdaptador adaptador;
     private TextView tvVacio;
 
     @Override
-    protected void onCreate(Bundle savedInstanceState) {
+    protected void onCreate(Bundle savedInstanceState)
+    {
         super.onCreate(savedInstanceState);
 
-        if (!new SesionUsuario(this).esAdministrador()) {   // protección: solo administradores
+        if (!new SesionUsuario(this).esAdministrador())
+        {   // protección: solo administradores
             startActivity(new Intent(this, MainActivity.class));
             finish();
             return;
@@ -58,12 +59,14 @@ public class ListaEditorialesActivity extends AppCompatActivity
     }
 
     @Override
-    public void alEditar(Editorial editorial) {
+    public void alEditar(Editorial editorial)
+    {
         mostrarFormulario(editorial);
     }
 
     @Override
-    public void alEliminar(Editorial editorial) {
+    public void alEliminar(Editorial editorial)
+    {
         new MaterialAlertDialogBuilder(this)
                 .setTitle("Eliminar editorial")
                 .setMessage("¿Eliminar \"" + editorial.editorial + "\"?")
@@ -77,12 +80,14 @@ public class ListaEditorialesActivity extends AppCompatActivity
     }
 
     // editorial = null crea una nueva; con una editorial, la edita
-    private void mostrarFormulario(Editorial editorial) {
+    private void mostrarFormulario(Editorial editorial)
+    {
         View vista = getLayoutInflater().inflate(R.layout.dialog_editorial, null);
         TextInputLayout tilNombre = vista.findViewById(R.id.tilNombre);
         TextInputEditText etNombre = vista.findViewById(R.id.etNombre);
 
-        if (editorial != null) {
+        if (editorial != null)
+        {
             etNombre.setText(editorial.editorial);
         }
 
@@ -102,9 +107,12 @@ public class ListaEditorialesActivity extends AppCompatActivity
 
             btnGuardar.setEnabled(false);   // evita guardar dos veces con un doble toque
             repositorio.guardar(id, nombre, (exito, mensaje) -> {
-                if (exito) {
+                if (exito)
+                {
                     dialogo.dismiss();
-                } else {
+                }
+                else
+                {
                     btnGuardar.setEnabled(true);
                     tilNombre.setError(mensaje);
                 }

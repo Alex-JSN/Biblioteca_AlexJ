@@ -10,8 +10,8 @@ import com.example.biblioteca_alexj.datos.local.entidad.Editorial;
 import java.util.List;
 
 @Dao
-public interface EditorialDao {
-
+public interface EditorialDao
+{
     @Upsert
     void guardar(Editorial editorial);
 

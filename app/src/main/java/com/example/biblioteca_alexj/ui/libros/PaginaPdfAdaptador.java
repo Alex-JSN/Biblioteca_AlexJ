@@ -17,8 +17,8 @@ import java.io.IOException;
 import java.util.concurrent.ExecutorService;
 import java.util.concurrent.Executors;
 
-public class PaginaPdfAdaptador extends RecyclerView.Adapter<PaginaPdfAdaptador.Fila> {
-
+public class PaginaPdfAdaptador extends RecyclerView.Adapter<PaginaPdfAdaptador.Fila>
+{
     private final PdfRenderer renderer;
     private final ParcelFileDescriptor descriptor;
     private final int anchoPx;
@@ -29,7 +29,8 @@ public class PaginaPdfAdaptador extends RecyclerView.Adapter<PaginaPdfAdaptador.
     private final Handler principal = new Handler(Looper.getMainLooper());
     private volatile boolean cerrado = false;
 
-    public PaginaPdfAdaptador(PdfRenderer renderer, ParcelFileDescriptor descriptor, int anchoPx) {
+    public PaginaPdfAdaptador(PdfRenderer renderer, ParcelFileDescriptor descriptor, int anchoPx)
+    {
         this.renderer = renderer;
         this.descriptor = descriptor;
         this.anchoPx = anchoPx;
@@ -37,13 +38,15 @@ public class PaginaPdfAdaptador extends RecyclerView.Adapter<PaginaPdfAdaptador.
     }
 
     @Override
-    public int getItemCount() {
+    public int getItemCount()
+    {
         return total;
     }
 
     @NonNull
     @Override
-    public Fila onCreateViewHolder(@NonNull ViewGroup padre, int tipo) {
+    public Fila onCreateViewHolder(@NonNull ViewGroup padre, int tipo)
+    {
         ImageView imagen = new ImageView(padre.getContext());
         RecyclerView.LayoutParams parametros = new RecyclerView.LayoutParams(
                 ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT);
@@ -55,22 +58,26 @@ public class PaginaPdfAdaptador extends RecyclerView.Adapter<PaginaPdfAdaptador.
     }
 
     @Override
-    public void onBindViewHolder(@NonNull Fila fila, int posicion) {
+    public void onBindViewHolder(@NonNull Fila fila, int posicion)
+    {
         fila.imagen.setImageDrawable(null);
         fila.imagen.setMinimumHeight((int) (anchoPx * 1.414f));   // alto aproximado (A4) mientras carga
         fila.posicionPedida = posicion;
 
         hilo.execute(() -> {
-            if (cerrado) {
+            if (cerrado)
+            {
                 return;
             }
             Bitmap bitmap = dibujar(posicion);
-            if (bitmap == null) {
+            if (bitmap == null)
+            {
                 return;
             }
             principal.post(() -> {
                 // Si la fila ya se reutilizó para otra página, el resultado se descarta
-                if (!cerrado && fila.posicionPedida == posicion) {
+                if (!cerrado && fila.posicionPedida == posicion)
+                {
                     fila.imagen.setMinimumHeight(0);
                     fila.imagen.setImageBitmap(bitmap);
                 }
@@ -79,43 +86,54 @@ public class PaginaPdfAdaptador extends RecyclerView.Adapter<PaginaPdfAdaptador.
     }
 
     @Override
-    public void onViewRecycled(@NonNull Fila fila) {
+    public void onViewRecycled(@NonNull Fila fila)
+    {
         fila.posicionPedida = -1;
         fila.imagen.setImageDrawable(null);
     }
 
-    private Bitmap dibujar(int posicion) {
-        try (PdfRenderer.Page pagina = renderer.openPage(posicion)) {
+    private Bitmap dibujar(int posicion)
+    {
+        try (PdfRenderer.Page pagina = renderer.openPage(posicion))
+        {
             int alto = Math.max(1, Math.round(anchoPx * pagina.getHeight() / (float) pagina.getWidth()));
             Bitmap bitmap = Bitmap.createBitmap(anchoPx, alto, Bitmap.Config.ARGB_8888);
             bitmap.eraseColor(Color.WHITE);
             pagina.render(bitmap, null, null, PdfRenderer.Page.RENDER_MODE_FOR_DISPLAY);
             return bitmap;
-        } catch (Exception e) {
+        }
+        catch (Exception e)
+        {
             Log.e("LectorPdf", "No se pudo dibujar la página " + posicion, e);
             return null;
         }
     }
 
     // El cierre también va por el hilo de dibujado, para no cerrar a mitad de una página
-    public void cerrar() {
+    public void cerrar()
+    {
         cerrado = true;
         hilo.execute(() -> {
-            try {
+            try
+            {
                 renderer.close();
                 descriptor.close();
-            } catch (IOException e) {
+            }
+            catch (IOException e)
+            {
                 Log.e("LectorPdf", "Error al cerrar el PDF", e);
             }
         });
         hilo.shutdown();
     }
 
-    static class Fila extends RecyclerView.ViewHolder {
+    static class Fila extends RecyclerView.ViewHolder
+    {
         final ImageView imagen;
         int posicionPedida = -1;
 
-        Fila(@NonNull ImageView imagen) {
+        Fila(@NonNull ImageView imagen)
+        {
             super(imagen);
             this.imagen = imagen;
         }

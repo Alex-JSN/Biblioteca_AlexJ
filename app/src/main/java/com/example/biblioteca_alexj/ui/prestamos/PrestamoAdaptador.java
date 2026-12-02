@@ -16,22 +16,26 @@ import com.example.biblioteca_alexj.util.Fechas;
 
 import java.util.Objects;
 
-public class PrestamoAdaptador extends ListAdapter<PrestamoDetalle, PrestamoAdaptador.Fila> {
-
-    public interface Escuchador {
+public class PrestamoAdaptador extends ListAdapter<PrestamoDetalle, PrestamoAdaptador.Fila>
+{
+    public interface Escuchador
+    {
         void alDevolver(PrestamoDetalle prestamo);
         void alEliminar(PrestamoDetalle prestamo);
     }
 
     private static final DiffUtil.ItemCallback<PrestamoDetalle> DIFERENCIAS =
-            new DiffUtil.ItemCallback<PrestamoDetalle>() {
+            new DiffUtil.ItemCallback<PrestamoDetalle>()
+            {
                 @Override
-                public boolean areItemsTheSame(@NonNull PrestamoDetalle a, @NonNull PrestamoDetalle b) {
+                public boolean areItemsTheSame(@NonNull PrestamoDetalle a, @NonNull PrestamoDetalle b)
+                {
                     return a.idPrestamo.equals(b.idPrestamo);
                 }
 
                 @Override
-                public boolean areContentsTheSame(@NonNull PrestamoDetalle a, @NonNull PrestamoDetalle b) {
+                public boolean areContentsTheSame(@NonNull PrestamoDetalle a, @NonNull PrestamoDetalle b)
+                {
                     return Objects.equals(a.titulo, b.titulo)
                             && Objects.equals(a.nombreUsuario, b.nombreUsuario)
                             && Objects.equals(a.salida, b.salida)
@@ -42,7 +46,8 @@ public class PrestamoAdaptador extends ListAdapter<PrestamoDetalle, PrestamoAdap
     private final boolean modoAdmin;
     private final Escuchador escuchador;
 
-    public PrestamoAdaptador(boolean modoAdmin, Escuchador escuchador) {
+    public PrestamoAdaptador(boolean modoAdmin, Escuchador escuchador)
+    {
         super(DIFERENCIAS);
         this.modoAdmin = modoAdmin;
         this.escuchador = escuchador;
@@ -50,14 +55,16 @@ public class PrestamoAdaptador extends ListAdapter<PrestamoDetalle, PrestamoAdap
 
     @NonNull
     @Override
-    public Fila onCreateViewHolder(@NonNull ViewGroup padre, int tipo) {
+    public Fila onCreateViewHolder(@NonNull ViewGroup padre, int tipo)
+    {
         View vista = LayoutInflater.from(padre.getContext())
                 .inflate(R.layout.item_prestamo, padre, false);
         return new Fila(vista);
     }
 
     @Override
-    public void onBindViewHolder(@NonNull Fila fila, int posicion) {
+    public void onBindViewHolder(@NonNull Fila fila, int posicion)
+    {
         PrestamoDetalle prestamo = getItem(posicion);
 
         fila.tvTitulo.setText(prestamo.titulo);
@@ -79,7 +86,8 @@ public class PrestamoAdaptador extends ListAdapter<PrestamoDetalle, PrestamoAdap
         fila.btnEliminar.setOnClickListener(v -> escuchador.alEliminar(prestamo));
     }
 
-    static class Fila extends RecyclerView.ViewHolder {
+    static class Fila extends RecyclerView.ViewHolder
+    {
         final TextView tvTitulo;
         final TextView tvUsuario;
         final TextView tvFechas;
@@ -88,7 +96,8 @@ public class PrestamoAdaptador extends ListAdapter<PrestamoDetalle, PrestamoAdap
         final View btnDevolver;
         final View btnEliminar;
 
-        Fila(@NonNull View vista) {
+        Fila(@NonNull View vista)
+        {
             super(vista);
             tvTitulo = vista.findViewById(R.id.tvTitulo);
             tvUsuario = vista.findViewById(R.id.tvUsuario);

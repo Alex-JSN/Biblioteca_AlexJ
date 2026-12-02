@@ -11,8 +11,8 @@ import com.example.biblioteca_alexj.datos.local.entidad.LibroAutor;
 import java.util.List;
 
 @Dao
-public interface LibroAutorDao {
-
+public interface LibroAutorDao
+{
     @Upsert
     void guardar(LibroAutor relacion);
 

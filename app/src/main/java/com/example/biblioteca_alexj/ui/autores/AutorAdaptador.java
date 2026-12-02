@@ -15,9 +15,10 @@ import com.example.biblioteca_alexj.datos.local.entidad.Autor;
 
 import java.util.Objects;
 
-public class AutorAdaptador extends ListAdapter<Autor, AutorAdaptador.Fila> {
-
-    public interface Escuchador {
+public class AutorAdaptador extends ListAdapter<Autor, AutorAdaptador.Fila>
+{
+    public interface Escuchador
+    {
         void alEditar(Autor autor);
         void alEliminar(Autor autor);
     }
@@ -40,21 +41,24 @@ public class AutorAdaptador extends ListAdapter<Autor, AutorAdaptador.Fila> {
 
     private final Escuchador escuchador;
 
-    public AutorAdaptador(Escuchador escuchador) {
+    public AutorAdaptador(Escuchador escuchador)
+    {
         super(DIFERENCIAS);
         this.escuchador = escuchador;
     }
 
     @NonNull
     @Override
-    public Fila onCreateViewHolder(@NonNull ViewGroup padre, int tipo) {
+    public Fila onCreateViewHolder(@NonNull ViewGroup padre, int tipo)
+    {
         View vista = LayoutInflater.from(padre.getContext())
                 .inflate(R.layout.item_autor, padre, false);
         return new Fila(vista);
     }
 
     @Override
-    public void onBindViewHolder(@NonNull Fila fila, int posicion) {
+    public void onBindViewHolder(@NonNull Fila fila, int posicion)
+    {
         Autor autor = getItem(posicion);
         String materno = autor.materno == null ? "" : " " + autor.materno;
         fila.tvNombre.setText(autor.nombre + " " + autor.paterno + materno);
@@ -62,12 +66,14 @@ public class AutorAdaptador extends ListAdapter<Autor, AutorAdaptador.Fila> {
         fila.btnEliminar.setOnClickListener(v -> escuchador.alEliminar(autor));
     }
 
-    static class Fila extends RecyclerView.ViewHolder {
+    static class Fila extends RecyclerView.ViewHolder
+    {
         final TextView tvNombre;
         final View btnEditar;
         final View btnEliminar;
 
-        Fila(@NonNull View vista) {
+        Fila(@NonNull View vista)
+        {
             super(vista);
             tvNombre = vista.findViewById(R.id.tvNombre);
             btnEditar = vista.findViewById(R.id.btnEditar);

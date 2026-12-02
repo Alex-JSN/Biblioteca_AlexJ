@@ -9,8 +9,6 @@ import android.widget.Toast;
 import androidx.appcompat.app.AppCompatActivity;
 
 import com.example.biblioteca_alexj.R;
-import com.example.biblioteca_alexj.datos.local.BaseDatos;
-import com.example.biblioteca_alexj.datos.local.DatosPrueba;
 import com.example.biblioteca_alexj.datos.repositorio.AutenticacionRepositorio;
 import com.example.biblioteca_alexj.ui.admin.AdminInicioActivity;
 import com.example.biblioteca_alexj.ui.alumno.AlumnoInicioActivity;
@@ -43,23 +41,6 @@ public class LoginActivity extends AppCompatActivity
         progreso = findViewById(R.id.progreso);
 
         autenticacion = new AutenticacionRepositorio(this);
-
-        // TEMPORAL: crea los datos de prueba. Se elimina cuando exista la API
-        BaseDatos.EJECUTOR.execute(() -> {
-            try
-            {
-                BaseDatos bd = BaseDatos.obtener(getApplicationContext());
-                DatosPrueba.sembrar(bd);
-                DatosPrueba.sembrarLibros(getApplicationContext(), bd);
-                DatosPrueba.sembrarLibros(getApplicationContext(), bd);
-                DatosPrueba.sembrarPdf(getApplicationContext());
-                android.util.Log.d("LoginDebug", "siembra terminada");
-            }
-            catch (Exception e)
-            {
-                android.util.Log.e("LoginDebug", "falló la siembra", e);
-            }
-        });
 
         btnIngresar.setOnClickListener(v -> intentarIngresar());   // <- la línea que faltaba
 

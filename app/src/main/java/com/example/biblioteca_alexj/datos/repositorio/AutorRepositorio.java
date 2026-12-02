@@ -10,8 +10,8 @@ import com.example.biblioteca_alexj.util.Fechas;
 import java.util.List;
 import java.util.UUID;
 
-public class AutorRepositorio extends RepositorioBase {
-
+public class AutorRepositorio extends RepositorioBase
+{
     public AutorRepositorio(Context contexto) {
         super(contexto);
     }
@@ -21,7 +21,8 @@ public class AutorRepositorio extends RepositorioBase {
     }
 
     // id = null crea un autor nuevo; con id edita el existente
-    public void guardar(String id, String nombre, String paterno, String materno, Resultado resultado) {
+    public void guardar(String id, String nombre, String paterno, String materno, Resultado resultado)
+    {
         ejecutar(resultado, () -> {
             String nombreLimpio = limpiar(nombre);
             String paternoLimpio = limpiar(paterno);
@@ -35,10 +36,13 @@ public class AutorRepositorio extends RepositorioBase {
                     "El apellido materno no puede pasar de 50 caracteres.");
 
             Autor autor;
-            if (id == null) {
+            if (id == null)
+            {
                 autor = new Autor();
                 autor.idAutor = UUID.randomUUID().toString();
-            } else {
+            }
+            else
+            {
                 autor = bd.autorDao().obtener(id);
                 exigir(autor != null, "El autor no existe.");
             }
@@ -53,7 +57,8 @@ public class AutorRepositorio extends RepositorioBase {
         });
     }
 
-    public void eliminar(String id, Resultado resultado) {
+    public void eliminar(String id, Resultado resultado)
+    {
         ejecutar(resultado, () -> {
             exigir(bd.autorDao().contarLibrosActivos(id) == 0,
                     "No se puede eliminar: el autor tiene libros activos.");

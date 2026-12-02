@@ -19,21 +19,25 @@ import com.example.biblioteca_alexj.util.Archivos;
 
 import java.util.Objects;
 
-public class LibroAdaptador extends ListAdapter<Libro, LibroAdaptador.Fila> {
-
-    public interface Escuchador {
+public class LibroAdaptador extends ListAdapter<Libro, LibroAdaptador.Fila>
+{
+    public interface Escuchador
+    {
         void alAbrir(Libro libro);
     }
 
     private static final DiffUtil.ItemCallback<Libro> DIFERENCIAS =
-            new DiffUtil.ItemCallback<Libro>() {
+            new DiffUtil.ItemCallback<Libro>()
+            {
                 @Override
-                public boolean areItemsTheSame(@NonNull Libro a, @NonNull Libro b) {
+                public boolean areItemsTheSame(@NonNull Libro a, @NonNull Libro b)
+                {
                     return a.isbn.equals(b.isbn);
                 }
 
                 @Override
-                public boolean areContentsTheSame(@NonNull Libro a, @NonNull Libro b) {
+                public boolean areContentsTheSame(@NonNull Libro a, @NonNull Libro b)
+                {
                     return a.titulo.equals(b.titulo)
                             && Objects.equals(a.edicion, b.edicion)
                             && a.portada.equals(b.portada)
@@ -44,29 +48,35 @@ public class LibroAdaptador extends ListAdapter<Libro, LibroAdaptador.Fila> {
 
     private final Escuchador escuchador;
 
-    public LibroAdaptador(Escuchador escuchador) {
+    public LibroAdaptador(Escuchador escuchador)
+    {
         super(DIFERENCIAS);
         this.escuchador = escuchador;
     }
 
     @NonNull
     @Override
-    public Fila onCreateViewHolder(@NonNull ViewGroup padre, int tipo) {
+    public Fila onCreateViewHolder(@NonNull ViewGroup padre, int tipo)
+    {
         View vista = LayoutInflater.from(padre.getContext())
                 .inflate(R.layout.item_libro, padre, false);
         return new Fila(vista);
     }
 
     @Override
-    public void onBindViewHolder(@NonNull Fila fila, int posicion) {
+    public void onBindViewHolder(@NonNull Fila fila, int posicion)
+    {
         Libro libro = getItem(posicion);
         Context contexto = fila.itemView.getContext();
 
         fila.tvTitulo.setText(libro.titulo);
         fila.tvIsbn.setText("ISBN: " + libro.isbn);
-        if (libro.edicion == null) {
+        if (libro.edicion == null)
+        {
             fila.tvEdicion.setVisibility(View.GONE);
-        } else {
+        }
+        else
+        {
             fila.tvEdicion.setVisibility(View.VISIBLE);
             fila.tvEdicion.setText(libro.edicion);
         }
@@ -80,13 +90,15 @@ public class LibroAdaptador extends ListAdapter<Libro, LibroAdaptador.Fila> {
         fila.itemView.setOnClickListener(v -> escuchador.alAbrir(libro));
     }
 
-    static class Fila extends RecyclerView.ViewHolder {
+    static class Fila extends RecyclerView.ViewHolder
+    {
         final ImageView ivPortada;
         final TextView tvTitulo;
         final TextView tvIsbn;
         final TextView tvEdicion;
 
-        Fila(@NonNull View vista) {
+        Fila(@NonNull View vista)
+        {
             super(vista);
             ivPortada = vista.findViewById(R.id.ivPortada);
             tvTitulo = vista.findViewById(R.id.tvTitulo);

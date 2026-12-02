@@ -11,8 +11,8 @@ import com.example.biblioteca_alexj.datos.local.entidad.Prestamo;
 import java.util.List;
 
 @Dao
-public interface PrestamoDao {
-
+public interface PrestamoDao
+{
     String CONSULTA_DETALLE =
             "SELECT p.IdPrestamo AS idPrestamo, p.Salida AS salida, p.Devolucion AS devolucion, " +
                     "p.ClaveUsuario AS claveUsuario, u.Nombre || ' ' || u.Paterno AS nombreUsuario, " +

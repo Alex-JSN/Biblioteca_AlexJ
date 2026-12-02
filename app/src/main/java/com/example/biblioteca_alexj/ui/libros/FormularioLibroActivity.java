@@ -30,13 +30,11 @@ import java.util.LinkedHashSet;
 import java.util.List;
 import java.util.Set;
 
-public class FormularioLibroActivity extends AppCompatActivity {
-
+public class FormularioLibroActivity extends AppCompatActivity
+{
     // Sin este dato el formulario crea un libro nuevo; con él, edita ese libro
     public static final String EXTRA_ISBN = "isbn";
-
     private LibroRepositorio repositorio;
-
     private TextInputEditText etIsbn;
     private TextInputEditText etTitulo;
     private TextInputEditText etEdicion;
@@ -68,23 +66,27 @@ public class FormularioLibroActivity extends AppCompatActivity {
 
     private final ActivityResultLauncher<String> selectorPortada =
             registerForActivityResult(new ActivityResultContracts.GetContent(), uri -> {
-                if (uri != null) {
+                if (uri != null)
+                {
                     importarPortada(uri);
                 }
             });
 
     private final ActivityResultLauncher<String> selectorPdf =
             registerForActivityResult(new ActivityResultContracts.GetContent(), uri -> {
-                if (uri != null) {
+                if (uri != null)
+                {
                     importarPdf(uri);
                 }
             });
 
     @Override
-    protected void onCreate(Bundle savedInstanceState) {
+    protected void onCreate(Bundle savedInstanceState)
+    {
         super.onCreate(savedInstanceState);
 
-        if (!new SesionUsuario(this).esAdministrador()) {   // protección: solo administradores
+        if (!new SesionUsuario(this).esAdministrador())
+        {   // protección: solo administradores
             startActivity(new Intent(this, MainActivity.class));
             finish();
             return;
@@ -134,20 +136,24 @@ public class FormularioLibroActivity extends AppCompatActivity {
         mostrarPortada();
         mostrarPdf();
 
-        if (!esNuevo) {
+        if (!esNuevo)
+        {
             cargarLibro();
         }
     }
 
     // ------------------------------------------------------------ edición
-    private void cargarLibro() {
+    private void cargarLibro()
+    {
         etIsbn.setEnabled(false);   // el ISBN es la llave del libro: no se cambia
 
         repositorio.observar(isbnOriginal).observe(this, libro -> {
-            if (libroCargado) {
+            if (libroCargado)
+            {
                 return;
             }
-            if (libro == null) {
+            if (libro == null)
+            {
                 finish();
                 return;
             }
@@ -169,11 +175,13 @@ public class FormularioLibroActivity extends AppCompatActivity {
         });
 
         repositorio.autoresDeLibro(isbnOriginal).observe(this, autores -> {
-            if (autoresCargados) {
+            if (autoresCargados)
+            {
                 return;
             }
             autoresCargados = true;
-            for (Autor autor : autores) {
+            for (Autor autor : autores)
+            {
                 idsAutoresSeleccionados.add(autor.idAutor);
             }
             mostrarAutores();
@@ -181,17 +189,21 @@ public class FormularioLibroActivity extends AppCompatActivity {
     }
 
     // ------------------------------------------------------ selección de datos
-    private void elegirEditorial() {
-        if (editoriales.isEmpty()) {
+    private void elegirEditorial()
+    {
+        if (editoriales.isEmpty())
+        {
             mostrarError("Primero registra una editorial.");
             return;
         }
 
         String[] nombres = new String[editoriales.size()];
         int actual = -1;
-        for (int i = 0; i < editoriales.size(); i++) {
+        for (int i = 0; i < editoriales.size(); i++)
+        {
             nombres[i] = editoriales.get(i).editorial;
-            if (editoriales.get(i).idEditorial.equals(idEditorialSeleccionada)) {
+            if (editoriales.get(i).idEditorial.equals(idEditorialSeleccionada))
+            {
                 actual = i;
             }
         }
@@ -207,15 +219,18 @@ public class FormularioLibroActivity extends AppCompatActivity {
                 .show();
     }
 
-    private void elegirAutores() {
-        if (autoresDisponibles.isEmpty()) {
+    private void elegirAutores()
+    {
+        if (autoresDisponibles.isEmpty())
+        {
             mostrarError("No hay autores registrados todavía.");
             return;
         }
 
         String[] nombres = new String[autoresDisponibles.size()];
         boolean[] marcados = new boolean[autoresDisponibles.size()];
-        for (int i = 0; i < autoresDisponibles.size(); i++) {
+        for (int i = 0; i < autoresDisponibles.size(); i++)
+        {
             Autor autor = autoresDisponibles.get(i);
             nombres[i] = nombreCompleto(autor);
             marcados[i] = idsAutoresSeleccionados.contains(autor.idAutor);
@@ -228,9 +243,12 @@ public class FormularioLibroActivity extends AppCompatActivity {
                 .setTitle("Autores")
                 .setMultiChoiceItems(nombres, marcados, (dialogo, posicion, marcado) -> {
                     String id = autoresDisponibles.get(posicion).idAutor;
-                    if (marcado) {
+                    if (marcado)
+                    {
                         temporal.add(id);
-                    } else {
+                    }
+                    else
+                    {
                         temporal.remove(id);
                     }
                 })
@@ -244,11 +262,13 @@ public class FormularioLibroActivity extends AppCompatActivity {
     }
 
     // ----------------------------------------------------------- archivos
-    private void importarPortada(Uri uri) {
+    private void importarPortada(Uri uri)
+    {
         btnGuardar.setEnabled(false);
         repositorio.importarPortada(uri, (nombre, error) -> {
             btnGuardar.setEnabled(true);
-            if (error != null) {
+            if (error != null)
+            {
                 mostrarError(error);
                 return;
             }
@@ -260,11 +280,13 @@ public class FormularioLibroActivity extends AppCompatActivity {
         });
     }
 
-    private void importarPdf(Uri uri) {
+    private void importarPdf(Uri uri)
+    {
         btnGuardar.setEnabled(false);
         repositorio.importarPdf(uri, (nombre, error) -> {
             btnGuardar.setEnabled(true);
-            if (error != null) {
+            if (error != null)
+            {
                 mostrarError(error);
                 return;
             }
@@ -276,22 +298,27 @@ public class FormularioLibroActivity extends AppCompatActivity {
         });
     }
 
-    private void borrarPortadaImportada() {
-        if (portadaImportada != null) {
+    private void borrarPortadaImportada()
+    {
+        if (portadaImportada != null)
+        {
             Archivos.portada(this, portadaImportada).delete();
             portadaImportada = null;
         }
     }
 
-    private void borrarPdfImportado() {
-        if (pdfImportado != null) {
+    private void borrarPdfImportado()
+    {
+        if (pdfImportado != null)
+        {
             Archivos.pdf(this, pdfImportado).delete();
             pdfImportado = null;
         }
     }
 
     // ----------------------------------------------------------- guardar
-    private void guardar() {
+    private void guardar()
+    {
         tvError.setVisibility(View.GONE);
         String isbn = esNuevo ? texto(etIsbn) : isbnOriginal;
 
@@ -300,7 +327,8 @@ public class FormularioLibroActivity extends AppCompatActivity {
                 portadaNombre, pdfNombre, idEditorialSeleccionada,
                 new ArrayList<>(idsAutoresSeleccionados),
                 (exito, mensaje) -> {
-                    if (!exito) {
+                    if (!exito)
+                    {
                         btnGuardar.setEnabled(true);
                         mostrarError(mensaje);
                         return;
@@ -308,10 +336,12 @@ public class FormularioLibroActivity extends AppCompatActivity {
                     guardado = true;
 
                     // Si se reemplazó un archivo del libro, el anterior ya no se necesita
-                    if (portadaOriginal != null && !portadaOriginal.equals(portadaNombre)) {
+                    if (portadaOriginal != null && !portadaOriginal.equals(portadaNombre))
+                    {
                         Archivos.portada(this, portadaOriginal).delete();
                     }
-                    if (pdfOriginal != null && !pdfOriginal.equals(pdfNombre)) {
+                    if (pdfOriginal != null && !pdfOriginal.equals(pdfNombre))
+                    {
                         Archivos.pdf(this, pdfOriginal).delete();
                     }
                     finish();
@@ -319,19 +349,24 @@ public class FormularioLibroActivity extends AppCompatActivity {
     }
 
     @Override
-    protected void onDestroy() {
+    protected void onDestroy()
+    {
         super.onDestroy();
         // Si salieron sin guardar, los archivos copiados en esta sesión se descartan
-        if (isFinishing() && !guardado) {
+        if (isFinishing() && !guardado)
+        {
             borrarPortadaImportada();
             borrarPdfImportado();
         }
     }
 
     // ------------------------------------------------------ pintar datos
-    private void mostrarEditorial() {
-        for (Editorial editorial : editoriales) {
-            if (editorial.idEditorial.equals(idEditorialSeleccionada)) {
+    private void mostrarEditorial()
+    {
+        for (Editorial editorial : editoriales)
+        {
+            if (editorial.idEditorial.equals(idEditorialSeleccionada))
+            {
                 etEditorial.setText(editorial.editorial);
                 return;
             }
@@ -339,11 +374,15 @@ public class FormularioLibroActivity extends AppCompatActivity {
         etEditorial.setText("");
     }
 
-    private void mostrarAutores() {
+    private void mostrarAutores()
+    {
         StringBuilder texto = new StringBuilder();
-        for (Autor autor : autoresDisponibles) {
-            if (idsAutoresSeleccionados.contains(autor.idAutor)) {
-                if (texto.length() > 0) {
+        for (Autor autor : autoresDisponibles)
+        {
+            if (idsAutoresSeleccionados.contains(autor.idAutor))
+            {
+                if (texto.length() > 0)
+                {
                     texto.append(", ");
                 }
                 texto.append(nombreCompleto(autor));
@@ -352,8 +391,10 @@ public class FormularioLibroActivity extends AppCompatActivity {
         etAutores.setText(texto.toString());
     }
 
-    private void mostrarPortada() {
-        if (portadaNombre == null) {
+    private void mostrarPortada()
+    {
+        if (portadaNombre == null)
+        {
             ivPortada.setImageResource(android.R.drawable.ic_menu_gallery);
             return;
         }
@@ -364,21 +405,25 @@ public class FormularioLibroActivity extends AppCompatActivity {
                 .into(ivPortada);
     }
 
-    private void mostrarPdf() {
+    private void mostrarPdf()
+    {
         tvPdf.setText(pdfNombre == null ? "Ningún PDF seleccionado" : "PDF: " + pdfNombre);
     }
 
-    private void mostrarError(String mensaje) {
+    private void mostrarError(String mensaje)
+    {
         tvError.setText(mensaje);
         tvError.setVisibility(View.VISIBLE);
     }
 
-    private static String nombreCompleto(Autor autor) {
+    private static String nombreCompleto(Autor autor)
+    {
         String materno = autor.materno == null ? "" : " " + autor.materno;
         return autor.nombre + " " + autor.paterno + materno;
     }
 
-    private static String texto(TextInputEditText campo) {
+    private static String texto(TextInputEditText campo)
+    {
         return campo.getText() == null ? "" : campo.getText().toString();
     }
 }

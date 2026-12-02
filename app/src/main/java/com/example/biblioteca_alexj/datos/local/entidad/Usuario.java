@@ -29,6 +29,10 @@ public class Usuario
     @ColumnInfo(name = "Materno")
     public String materno;
 
+    @Nullable
+    @ColumnInfo(name = "Telefono")
+    public String telefono;
+
     @NonNull
     @ColumnInfo(name = "Correo")
     public String correo;
@@ -36,6 +40,22 @@ public class Usuario
     @NonNull
     @ColumnInfo(name = "TipoUsuario")
     public String tipoUsuario;          // "administrador" o "alumno"
+
+    @Nullable
+    @ColumnInfo(name = "Calle")
+    public String calle;
+
+    @Nullable
+    @ColumnInfo(name = "Colonia")
+    public String colonia;
+
+    @Nullable
+    @ColumnInfo(name = "Ciudad")
+    public String ciudad;
+
+    @Nullable
+    @ColumnInfo(name = "NumeroExterior")
+    public String numeroExterior;
 
     @NonNull
     @ColumnInfo(name = "ActualizadoEn")

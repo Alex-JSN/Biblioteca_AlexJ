@@ -20,18 +20,19 @@ import com.example.biblioteca_alexj.util.SesionUsuario;
 import com.google.android.material.dialog.MaterialAlertDialogBuilder;
 import com.google.android.material.textfield.TextInputEditText;
 
-public class ListaAutoresActivity extends AppCompatActivity
-        implements AutorAdaptador.Escuchador {
-
+public class ListaAutoresActivity extends AppCompatActivity implements AutorAdaptador.Escuchador
+{
     private AutorRepositorio repositorio;
     private AutorAdaptador adaptador;
     private TextView tvVacio;
 
     @Override
-    protected void onCreate(Bundle savedInstanceState) {
+    protected void onCreate(Bundle savedInstanceState)
+    {
         super.onCreate(savedInstanceState);
 
-        if (!new SesionUsuario(this).esAdministrador()) {   // protección: solo administradores
+        if (!new SesionUsuario(this).esAdministrador())
+        {   // protección: solo administradores
             startActivity(new Intent(this, MainActivity.class));
             finish();
             return;
@@ -56,12 +57,14 @@ public class ListaAutoresActivity extends AppCompatActivity
     }
 
     @Override
-    public void alEditar(Autor autor) {
+    public void alEditar(Autor autor)
+    {
         mostrarFormulario(autor);
     }
 
     @Override
-    public void alEliminar(Autor autor) {
+    public void alEliminar(Autor autor)
+    {
         String materno = autor.materno == null ? "" : " " + autor.materno;
         new MaterialAlertDialogBuilder(this)
                 .setTitle("Eliminar autor")
@@ -76,14 +79,16 @@ public class ListaAutoresActivity extends AppCompatActivity
     }
 
     // autor = null crea uno nuevo; con un autor, lo edita
-    private void mostrarFormulario(Autor autor) {
+    private void mostrarFormulario(Autor autor)
+    {
         View vista = getLayoutInflater().inflate(R.layout.dialog_autor, null);
         TextInputEditText etNombre = vista.findViewById(R.id.etNombre);
         TextInputEditText etPaterno = vista.findViewById(R.id.etPaterno);
         TextInputEditText etMaterno = vista.findViewById(R.id.etMaterno);
         TextView tvError = vista.findViewById(R.id.tvError);
 
-        if (autor != null) {
+        if (autor != null)
+        {
             etNombre.setText(autor.nombre);
             etPaterno.setText(autor.paterno);
             etMaterno.setText(autor.materno);   // si es null, el campo queda vacío
@@ -106,9 +111,12 @@ public class ListaAutoresActivity extends AppCompatActivity
             repositorio.guardar(id,
                     texto(etNombre), texto(etPaterno), texto(etMaterno),
                     (exito, mensaje) -> {
-                        if (exito) {
+                        if (exito)
+                        {
                             dialogo.dismiss();
-                        } else {
+                        }
+                        else
+                        {
                             btnGuardar.setEnabled(true);
                             tvError.setText(mensaje);
                             tvError.setVisibility(View.VISIBLE);
@@ -117,7 +125,8 @@ public class ListaAutoresActivity extends AppCompatActivity
         });
     }
 
-    private static String texto(TextInputEditText campo) {
+    private static String texto(TextInputEditText campo)
+    {
         return campo.getText() == null ? "" : campo.getText().toString();
     }
 }

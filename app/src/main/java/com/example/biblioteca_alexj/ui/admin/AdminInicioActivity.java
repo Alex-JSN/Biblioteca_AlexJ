@@ -9,10 +9,11 @@ import androidx.appcompat.app.AppCompatActivity;
 
 import com.example.biblioteca_alexj.MainActivity;
 import com.example.biblioteca_alexj.R;
+import com.example.biblioteca_alexj.sincronizacion.CierreSesion;
 import com.example.biblioteca_alexj.ui.autores.ListaAutoresActivity;
 import com.example.biblioteca_alexj.ui.editoriales.ListaEditorialesActivity;
 import com.example.biblioteca_alexj.ui.libros.ListaLibrosActivity;
-import com.example.biblioteca_alexj.ui.login.LoginActivity;
+
 import com.example.biblioteca_alexj.ui.prestamos.ListaPrestamosActivity;
 import com.example.biblioteca_alexj.util.SesionUsuario;
 
@@ -52,11 +53,7 @@ public class AdminInicioActivity extends AppCompatActivity
         findViewById(R.id.btnPrestamos).setOnClickListener(v ->
                 startActivity(new Intent(this, ListaPrestamosActivity.class)));
 
-        findViewById(R.id.btnCerrarSesion).setOnClickListener(v -> {
-            sesion.cerrar();
-            Intent intent = new Intent(this, LoginActivity.class);
-            intent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_CLEAR_TASK);
-            startActivity(intent);
-        });
+        findViewById(R.id.btnCerrarSesion).setOnClickListener(v ->
+                CierreSesion.cerrarSesion(this));
     }
 }

@@ -10,8 +10,8 @@ import com.example.biblioteca_alexj.datos.local.entidad.Usuario;
 import java.util.List;
 
 @Dao
-public interface UsuarioDao {
-
+public interface UsuarioDao
+{
     @Upsert
     void guardar(Usuario usuario);
 

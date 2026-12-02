@@ -13,25 +13,31 @@ import com.example.biblioteca_alexj.util.Fechas;
 import java.util.List;
 import java.util.UUID;
 
-public class PrestamoRepositorio extends RepositorioBase {
+public class PrestamoRepositorio extends RepositorioBase
+{
 
-    public PrestamoRepositorio(Context contexto) {
+    public PrestamoRepositorio(Context contexto)
+    {
         super(contexto);
     }
 
-    public LiveData<List<Prestamo>> listar() {
+    public LiveData<List<Prestamo>> listar()
+    {
         return bd.prestamoDao().listar();
     }
 
-    public LiveData<List<PrestamoDetalle>> listarDetalle() {
+    public LiveData<List<PrestamoDetalle>> listarDetalle()
+    {
         return bd.prestamoDao().listarDetalle();
     }
 
-    public LiveData<List<PrestamoDetalle>> listarDetallePorUsuario(String claveUsuario) {
+    public LiveData<List<PrestamoDetalle>> listarDetallePorUsuario(String claveUsuario)
+    {
         return bd.prestamoDao().listarDetallePorUsuario(claveUsuario);
     }
 
-    public void prestar(String claveUsuario, String isbn, Resultado resultado) {
+    public void prestar(String claveUsuario, String isbn, Resultado resultado)
+    {
         ejecutar(resultado, () -> {
             exigir(claveUsuario != null, "Selecciona un usuario.");
             exigir(isbn != null, "Selecciona un libro.");
@@ -58,7 +64,8 @@ public class PrestamoRepositorio extends RepositorioBase {
         });
     }
 
-    public void devolver(String idPrestamo, Resultado resultado) {
+    public void devolver(String idPrestamo, Resultado resultado)
+    {
         ejecutar(resultado, () -> {
             Prestamo prestamo = bd.prestamoDao().obtener(idPrestamo);
             exigir(prestamo != null && prestamo.eliminado == 0, "El préstamo no existe.");
@@ -72,7 +79,8 @@ public class PrestamoRepositorio extends RepositorioBase {
         });
     }
 
-    public void eliminar(String idPrestamo, Resultado resultado) {
+    public void eliminar(String idPrestamo, Resultado resultado)
+    {
         ejecutar(resultado, () -> bd.prestamoDao().eliminar(idPrestamo, Fechas.ahoraUtc()));
     }
 }

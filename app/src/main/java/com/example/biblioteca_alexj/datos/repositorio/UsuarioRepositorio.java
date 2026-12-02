@@ -9,17 +9,20 @@ import com.example.biblioteca_alexj.util.Fechas;
 
 import java.util.List;
 
-public class UsuarioRepositorio extends RepositorioBase {
-
-    public UsuarioRepositorio(Context contexto) {
+public class UsuarioRepositorio extends RepositorioBase
+{
+    public UsuarioRepositorio(Context contexto)
+    {
         super(contexto);
     }
 
-    public LiveData<List<Usuario>> listar() {
+    public LiveData<List<Usuario>> listar()
+    {
         return bd.usuarioDao().listar();
     }
 
-    public void eliminar(String claveUsuario, Resultado resultado) {
+    public void eliminar(String claveUsuario, Resultado resultado)
+    {
         ejecutar(resultado, () -> {
             exigir(bd.usuarioDao().contarPrestamosActivos(claveUsuario) == 0,
                     "No se puede eliminar: el usuario tiene libros sin devolver.");
@@ -27,7 +30,8 @@ public class UsuarioRepositorio extends RepositorioBase {
         });
     }
 
-    public LiveData<Usuario> observar(String claveUsuario) {
+    public LiveData<Usuario> observar(String claveUsuario)
+    {
         return bd.usuarioDao().observar(claveUsuario);
     }
 }

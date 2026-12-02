@@ -24,8 +24,8 @@ import com.example.biblioteca_alexj.util.SesionUsuario;
 import java.io.File;
 import java.io.IOException;
 
-public class LectorPdfActivity extends AppCompatActivity {
-
+public class LectorPdfActivity extends AppCompatActivity
+{
     public static final String EXTRA_ISBN = "isbn";
 
     private RecyclerView rv;
@@ -34,12 +34,14 @@ public class LectorPdfActivity extends AppCompatActivity {
     private PaginaPdfAdaptador adaptador;
 
     @Override
-    protected void onCreate(Bundle savedInstanceState) {
+    protected void onCreate(Bundle savedInstanceState)
+    {
         super.onCreate(savedInstanceState);
 
         SesionUsuario sesion = new SesionUsuario(this);
         String isbn = getIntent().getStringExtra(EXTRA_ISBN);
-        if (!sesion.haySesion() || isbn == null) {
+        if (!sesion.haySesion() || isbn == null)
+        {
             finish();
             return;
         }
@@ -60,7 +62,8 @@ public class LectorPdfActivity extends AppCompatActivity {
 
         LibroRepositorio repositorio = new LibroRepositorio(this);
         repositorio.observar(isbn).observe(this, libro -> {
-            if (libro != null) {
+            if (libro != null)
+            {
                 tvTitulo.setText(libro.titulo);
             }
         });
@@ -68,17 +71,22 @@ public class LectorPdfActivity extends AppCompatActivity {
         // Primero se comprueba el permiso; solo entonces se abre el archivo
         repositorio.autorizarLectura(sesion.claveUsuario(), sesion.esAdministrador(), isbn,
                 (nombrePdf, error) -> {
-                    if (error != null) {
+                    if (error != null)
+                    {
                         avisarYCerrar(error);
-                    } else {
+                    }
+                    else
+                    {
                         abrir(nombrePdf);
                     }
                 });
     }
 
-    private void abrir(String nombrePdf) {
+    private void abrir(String nombrePdf)
+    {
         File archivo = Archivos.pdf(this, nombrePdf);
-        if (!archivo.exists()) {
+        if (!archivo.exists())
+        {
             avisarYCerrar("Este PDF todavía no está en el dispositivo.");
             return;
         }
@@ -88,10 +96,13 @@ public class LectorPdfActivity extends AppCompatActivity {
         BaseDatos.EJECUTOR.execute(() -> {
             ParcelFileDescriptor descriptor = null;
             PdfRenderer renderer = null;
-            try {
+            try
+            {
                 descriptor = ParcelFileDescriptor.open(archivo, ParcelFileDescriptor.MODE_READ_ONLY);
                 renderer = new PdfRenderer(descriptor);   // falla con PDF protegidos con contraseña
-            } catch (Exception e) {
+            }
+            catch (Exception e)
+            {
                 Log.e("LectorPdf", "No se pudo abrir el PDF", e);
                 cerrarSilencioso(descriptor);
                 HiloPrincipal.ejecutar(() -> avisarYCerrar("No se pudo abrir el PDF."));
@@ -101,7 +112,8 @@ public class LectorPdfActivity extends AppCompatActivity {
             final ParcelFileDescriptor descriptorFinal = descriptor;
             final PdfRenderer rendererFinal = renderer;
             HiloPrincipal.ejecutar(() -> {
-                if (isDestroyed()) {
+                if (isDestroyed())
+                {
                     rendererFinal.close();
                     cerrarSilencioso(descriptorFinal);
                     return;
@@ -114,36 +126,47 @@ public class LectorPdfActivity extends AppCompatActivity {
         });
     }
 
-    private void actualizarPagina() {
-        if (adaptador == null) {
+    private void actualizarPagina()
+    {
+        if (adaptador == null)
+        {
             return;
         }
         LinearLayoutManager manager = (LinearLayoutManager) rv.getLayoutManager();
         int primera = manager == null ? -1 : manager.findFirstVisibleItemPosition();
-        if (primera >= 0) {
+        if (primera >= 0)
+        {
             tvPagina.setText("Página " + (primera + 1) + " de " + adaptador.getItemCount());
         }
     }
 
-    private void avisarYCerrar(String mensaje) {
+    private void avisarYCerrar(String mensaje)
+    {
         Toast.makeText(this, mensaje, Toast.LENGTH_LONG).show();
         finish();
     }
 
-    private static void cerrarSilencioso(ParcelFileDescriptor descriptor) {
-        if (descriptor != null) {
-            try {
+    private static void cerrarSilencioso(ParcelFileDescriptor descriptor)
+    {
+        if (descriptor != null)
+        {
+            try
+            {
                 descriptor.close();
-            } catch (IOException ignorado) {
+            }
+            catch (IOException ignorado)
+            {
                 // no hay nada más que hacer
             }
         }
     }
 
     @Override
-    protected void onDestroy() {
+    protected void onDestroy()
+    {
         super.onDestroy();
-        if (adaptador != null) {
+        if (adaptador != null)
+        {
             adaptador.cerrar();
         }
     }

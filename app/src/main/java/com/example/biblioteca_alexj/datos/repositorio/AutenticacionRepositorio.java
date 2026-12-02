@@ -1,38 +1,70 @@
 package com.example.biblioteca_alexj.datos.repositorio;
 
 import android.content.Context;
-import android.util.Log;
 
 import com.example.biblioteca_alexj.datos.local.entidad.Usuario;
+import com.example.biblioteca_alexj.datos.remoto.ClienteApi;
+import com.example.biblioteca_alexj.datos.remoto.ErrorApi;
+import com.example.biblioteca_alexj.datos.remoto.dto.RespuestaLogin;
+import com.example.biblioteca_alexj.datos.remoto.dto.SolicitudLogin;
+import com.example.biblioteca_alexj.sincronizacion.CierreSesion;
 import com.example.biblioteca_alexj.util.SesionUsuario;
 
-public class AutenticacionRepositorio extends RepositorioBase {
+import java.io.IOException;
 
-    // TEMPORAL: mientras no exista la API. NUNCA publicar la app con esto activo.
-    private static final boolean MODO_DESARROLLO = true;
-    private static final String CONTRASENA_DESARROLLO = "dev1234";
+import retrofit2.Response;
 
-    // Mismo mensaje para correo y contraseña: no revela cuál falló
-    private static final String ERROR_CREDENCIALES = "Correo o contraseña incorrectos.";
-
+public class AutenticacionRepositorio extends RepositorioBase
+{
     private final SesionUsuario sesion;
 
-    public AutenticacionRepositorio(Context contexto) {
+    public AutenticacionRepositorio(Context contexto)
+    {
         super(contexto);
         this.sesion = new SesionUsuario(contexto);
     }
 
-    public void iniciarSesion(String correo, String contrasena, Resultado resultado) {
+    public void iniciarSesion(String correo, String contrasena, Resultado resultado)
+    {
         ejecutar(resultado, () -> {
-            exigir(MODO_DESARROLLO, "El inicio de sesión requiere la API.");
+            String correoLimpio = limpiar(correo);
+            exigir(!correoLimpio.isEmpty() && contrasena != null && !contrasena.isEmpty(),
+                    "Escribe tu correo y tu contraseña.");
 
-            // TODO: reemplazar por una llamada HTTPS a la API que valide el hash
-            Usuario usuario = bd.usuarioDao().obtenerPorCorreo(limpiar(correo));
-            exigir(usuario != null && CONTRASENA_DESARROLLO.equals(contrasena), ERROR_CREDENCIALES);
+            Response<RespuestaLogin> respuesta;
+            try
+            {
+                respuesta = ClienteApi.servicio(contexto)
+                        .login(new SolicitudLogin(correoLimpio, contrasena))
+                        .execute();
+            }
+            catch (IOException e)
+            {
+                throw new ReglaException(
+                        "No se pudo conectar con el servidor. Revisa tu conexión a internet.");
+            }
 
-            sesion.iniciar(usuario.claveUsuario, usuario.nombre, usuario.tipoUsuario);
-            Log.d("LoginDebug", "correo='" + limpiar(correo) + "' encontrado=" + (usuario != null)
-                    + " longitudContrasena=" + contrasena.length());
+            if (!respuesta.isSuccessful())
+            {
+                throw new ReglaException(ErrorApi.mensaje(respuesta));   // "Correo o contraseña incorrectos.", etc.
+            }
+
+            RespuestaLogin cuerpo = respuesta.body();
+            exigir(cuerpo != null && cuerpo.token != null && cuerpo.usuario != null,
+                    "Respuesta inesperada del servidor.");
+
+            Usuario usuario = cuerpo.usuario;
+
+            // Si en este teléfono había datos de OTRA persona, se borran antes de continuar
+            String propietario = sesion.propietarioLocal();
+            if (propietario != null && !propietario.equals(usuario.claveUsuario))
+            {
+                CierreSesion.borrarDatosLocales(contexto);
+            }
+
+            usuario.syncPendiente = 0;
+            bd.usuarioDao().guardar(usuario);
+            sesion.iniciar(usuario.claveUsuario, usuario.nombre, usuario.tipoUsuario, cuerpo.token);
         });
     }
 }

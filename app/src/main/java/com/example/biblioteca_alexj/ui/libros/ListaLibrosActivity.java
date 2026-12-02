@@ -6,7 +6,6 @@ import android.text.Editable;
 import android.text.TextWatcher;
 import android.view.View;
 import android.widget.TextView;
-import android.widget.Toast;
 
 import androidx.appcompat.app.AppCompatActivity;
 import androidx.lifecycle.LiveData;
@@ -22,9 +21,8 @@ import com.google.android.material.textfield.TextInputEditText;
 
 import java.util.List;
 
-public class ListaLibrosActivity extends AppCompatActivity
-        implements LibroAdaptador.Escuchador {
-
+public class ListaLibrosActivity extends AppCompatActivity implements LibroAdaptador.Escuchador
+{
     private SesionUsuario sesion;
     private LibroRepositorio repositorio;
     private LibroAdaptador adaptador;
@@ -32,11 +30,13 @@ public class ListaLibrosActivity extends AppCompatActivity
     private LiveData<List<Libro>> fuente;
 
     @Override
-    protected void onCreate(Bundle savedInstanceState) {
+    protected void onCreate(Bundle savedInstanceState)
+    {
         super.onCreate(savedInstanceState);
 
         sesion = new SesionUsuario(this);
-        if (!sesion.haySesion()) {
+        if (!sesion.haySesion())
+        {
             startActivity(new Intent(this, MainActivity.class));
             finish();
             return;
@@ -55,7 +55,8 @@ public class ListaLibrosActivity extends AppCompatActivity
         rv.setLayoutManager(new LinearLayoutManager(this));
         rv.setAdapter(adaptador);
 
-        if (sesion.esAdministrador()) {
+        if (sesion.esAdministrador())
+        {
             View fab = findViewById(R.id.fabNuevo);
             fab.setVisibility(View.VISIBLE);
             fab.setOnClickListener(v ->
@@ -68,7 +69,8 @@ public class ListaLibrosActivity extends AppCompatActivity
             public void beforeTextChanged(CharSequence s, int inicio, int cuenta, int despues) { }
 
             @Override
-            public void onTextChanged(CharSequence s, int inicio, int antes, int cuenta) {
+            public void onTextChanged(CharSequence s, int inicio, int antes, int cuenta)
+            {
                 cargar(s.toString());
             }
 
@@ -80,8 +82,10 @@ public class ListaLibrosActivity extends AppCompatActivity
     }
 
     // Cambia la fuente de datos según el texto buscado y el rol
-    private void cargar(String texto) {
-        if (fuente != null) {
+    private void cargar(String texto)
+    {
+        if (fuente != null)
+        {
             fuente.removeObservers(this);
         }
 
@@ -96,7 +100,8 @@ public class ListaLibrosActivity extends AppCompatActivity
     }
 
     @Override
-    public void alAbrir(Libro libro) {
+    public void alAbrir(Libro libro)
+    {
         Intent intent = new Intent(this, DetalleLibroActivity.class);
         intent.putExtra(DetalleLibroActivity.EXTRA_ISBN, libro.isbn);
         startActivity(intent);

@@ -38,6 +38,8 @@ public class AlumnoInicioActivity extends AppCompatActivity {
         TextView tvNombre = findViewById(R.id.tvNombre);
         TextView tvClave = findViewById(R.id.tvClave);
         TextView tvCorreo = findViewById(R.id.tvCorreo);
+        TextView tvTelefono = findViewById(R.id.tvTelefono);
+        TextView tvDomicilio = findViewById(R.id.tvDomicilio);
         tvSync = findViewById(R.id.tvSync);
 
         tvBienvenida.setText("Hola, " + sesion.nombre());
@@ -52,6 +54,25 @@ public class AlumnoInicioActivity extends AppCompatActivity {
                     tvNombre.setText(usuario.nombre + " " + usuario.paterno + materno);
                     tvClave.setText("Clave: " + usuario.claveUsuario);
                     tvCorreo.setText("Correo: " + usuario.correo);
+
+                    tvTelefono.setText("Teléfono: "
+                            + (usuario.telefono == null ? "no registrado" : usuario.telefono));
+
+                    StringBuilder domicilio = new StringBuilder();
+                    if (usuario.calle != null) {
+                        domicilio.append(usuario.calle);
+                        if (usuario.numeroExterior != null) {
+                            domicilio.append(" ").append(usuario.numeroExterior);
+                        }
+                    }
+                    if (usuario.colonia != null) {
+                        domicilio.append(domicilio.length() > 0 ? ", " : "").append(usuario.colonia);
+                    }
+                    if (usuario.ciudad != null) {
+                        domicilio.append(domicilio.length() > 0 ? ", " : "").append(usuario.ciudad);
+                    }
+                    tvDomicilio.setText("Domicilio: "
+                            + (domicilio.length() == 0 ? "no registrado" : domicilio));
                 });
 
         findViewById(R.id.btnMisLibros).setOnClickListener(v ->

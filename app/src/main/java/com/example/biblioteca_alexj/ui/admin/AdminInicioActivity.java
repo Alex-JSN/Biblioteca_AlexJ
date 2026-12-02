@@ -15,6 +15,7 @@ import com.example.biblioteca_alexj.ui.autores.ListaAutoresActivity;
 import com.example.biblioteca_alexj.ui.editoriales.ListaEditorialesActivity;
 import com.example.biblioteca_alexj.ui.libros.ListaLibrosActivity;
 import com.example.biblioteca_alexj.ui.prestamos.ListaPrestamosActivity;
+import com.example.biblioteca_alexj.ui.usuarios.ListaUsuariosActivity;
 import com.example.biblioteca_alexj.util.SesionUsuario;
 
 public class AdminInicioActivity extends AppCompatActivity {
@@ -40,8 +41,7 @@ public class AdminInicioActivity extends AppCompatActivity {
         tvSync = findViewById(R.id.tvSync);
 
         findViewById(R.id.btnUsuarios).setOnClickListener(v ->
-                Toast.makeText(this, "Disponible en el siguiente paso", Toast.LENGTH_SHORT).show());
-
+                startActivity(new Intent(this, ListaUsuariosActivity.class)));
         findViewById(R.id.btnPrestamos).setOnClickListener(v ->
                 startActivity(new Intent(this, ListaPrestamosActivity.class)));
         findViewById(R.id.btnLibros).setOnClickListener(v ->

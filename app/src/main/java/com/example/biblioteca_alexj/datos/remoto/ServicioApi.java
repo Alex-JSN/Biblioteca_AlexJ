@@ -6,6 +6,9 @@ import com.example.biblioteca_alexj.datos.remoto.dto.RespuestaPull;
 import com.example.biblioteca_alexj.datos.remoto.dto.RespuestaPush;
 import com.example.biblioteca_alexj.datos.remoto.dto.SolicitudLogin;
 
+import com.example.biblioteca_alexj.datos.remoto.dto.RespuestaUsuario;
+import com.example.biblioteca_alexj.datos.remoto.dto.SolicitudUsuario;
+
 import okhttp3.MultipartBody;
 import okhttp3.RequestBody;
 import okhttp3.ResponseBody;
@@ -47,4 +50,13 @@ public interface ServicioApi {
     @Streaming
     @GET("archivos/pdf/{nombre}")
     Call<ResponseBody> descargarPdf(@Path("nombre") String nombre);
+
+    @POST("usuarios")
+    Call<RespuestaUsuario> crearUsuario(@Body SolicitudUsuario cuerpo);
+
+    @POST("usuarios/{clave}")
+    Call<RespuestaUsuario> editarUsuario(@Path("clave") String clave, @Body SolicitudUsuario cuerpo);
+
+    @POST("usuarios/{clave}/eliminar")
+    Call<RespuestaUsuario> eliminarUsuario(@Path("clave") String clave);
 }

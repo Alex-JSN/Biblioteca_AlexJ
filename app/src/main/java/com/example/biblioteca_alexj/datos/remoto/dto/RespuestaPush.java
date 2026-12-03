@@ -3,8 +3,8 @@ package com.example.biblioteca_alexj.datos.remoto.dto;
 import java.util.List;
 import java.util.Map;
 
-public class RespuestaPush {
-
+public class RespuestaPush
+{
     // tabla -> lista de identificadores que el servidor aceptó
     public Map<String, List<String>> aceptados;
     public List<Rechazo> rechazados;

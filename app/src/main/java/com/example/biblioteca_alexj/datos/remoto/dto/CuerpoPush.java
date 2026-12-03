@@ -10,7 +10,8 @@ import com.google.gson.annotations.SerializedName;
 import java.util.ArrayList;
 import java.util.List;
 
-public class CuerpoPush {
+public class CuerpoPush
+{
     public List<Editorial> editoriales = new ArrayList<>();
     public List<Autor> autores = new ArrayList<>();
     public List<Libro> libros = new ArrayList<>();

@@ -9,7 +9,8 @@ public class ErrorApi
 {
     public static String mensaje(Response<?> respuesta)
     {
-        try {
+        try
+        {
             if (respuesta.errorBody() != null)
             {
                 JsonObject json = JsonParser.parseString(respuesta.errorBody().string())

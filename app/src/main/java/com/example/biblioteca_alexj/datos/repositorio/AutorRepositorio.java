@@ -12,11 +12,13 @@ import java.util.UUID;
 
 public class AutorRepositorio extends RepositorioBase
 {
-    public AutorRepositorio(Context contexto) {
+    public AutorRepositorio(Context contexto)
+    {
         super(contexto);
     }
 
-    public LiveData<List<Autor>> listar() {
+    public LiveData<List<Autor>> listar()
+    {
         return bd.autorDao().listar();
     }
 

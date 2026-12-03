@@ -3,7 +3,8 @@ package com.example.biblioteca_alexj.datos.remoto.dto;
 import com.google.gson.annotations.SerializedName;
 
 // Lo que se envía al crear o editar un usuario (los campos vacíos no viajan)
-public class SolicitudUsuario {
+public class SolicitudUsuario
+{
     @SerializedName("ClaveUsuario")   public String claveUsuario;
     @SerializedName("Nombre")         public String nombre;
     @SerializedName("Paterno")        public String paterno;

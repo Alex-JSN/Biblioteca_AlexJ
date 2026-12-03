@@ -22,19 +22,23 @@ import retrofit2.Response;
 //  - IOException: no hay conexión o se cortó la descarga (conviene reintentar)
 //  - SesionVencidaException: hay que volver a iniciar sesión
 //  - ArchivoException: el servidor negó el archivo o llegó algo inválido
-public class Descargas {
-
-    public static void portada(Context contexto, String nombre) throws Exception {
+public class Descargas
+{
+    public static void portada(Context contexto, String nombre) throws Exception
+    {
         descargar(contexto, false, nombre);
     }
 
-    public static void pdf(Context contexto, String nombre) throws Exception {
+    public static void pdf(Context contexto, String nombre) throws Exception
+    {
         descargar(contexto, true, nombre);
     }
 
-    private static void descargar(Context contexto, boolean esPdf, String nombre) throws Exception {
+    private static void descargar(Context contexto, boolean esPdf, String nombre) throws Exception
+    {
         File destino = esPdf ? Archivos.pdf(contexto, nombre) : Archivos.portada(contexto, nombre);
-        if (destino.isFile()) {
+        if (destino.isFile())
+        {
             return;   // ya está en el teléfono
         }
 
@@ -42,13 +46,16 @@ public class Descargas {
         Response<ResponseBody> respuesta =
                 (esPdf ? api.descargarPdf(nombre) : api.descargarPortada(nombre)).execute();
 
-        if (respuesta.code() == 401) {
+        if (respuesta.code() == 401)
+        {
             throw new SesionVencidaException();
         }
-        if (respuesta.code() >= 500) {
+        if (respuesta.code() >= 500)
+        {
             throw new IOException("El servidor respondió " + respuesta.code());
         }
-        if (!respuesta.isSuccessful() || respuesta.body() == null) {
+        if (!respuesta.isSuccessful() || respuesta.body() == null)
+        {
             throw new ArchivoException(ErrorApi.mensaje(respuesta));   // p. ej. "Solo puedes leer este libro mientras..."
         }
 
@@ -56,37 +63,49 @@ public class Descargas {
         File temporal = new File(destino.getParentFile(), nombre + ".tmp");
         try (ResponseBody cuerpo = respuesta.body();
              InputStream entrada = cuerpo.byteStream();
-             FileOutputStream salida = new FileOutputStream(temporal)) {
+             FileOutputStream salida = new FileOutputStream(temporal))
+        {
             byte[] buffer = new byte[8192];
             int leidos;
-            while ((leidos = entrada.read(buffer)) != -1) {
+            while ((leidos = entrada.read(buffer)) != -1)
+            {
                 salida.write(buffer, 0, leidos);
             }
-        } catch (IOException e) {
+        }
+        catch (IOException e)
+        {
             temporal.delete();
             throw e;
         }
 
-        if (!esContenidoValido(temporal, esPdf)) {
+        if (!esContenidoValido(temporal, esPdf))
+        {
             temporal.delete();
             throw new ArchivoException("El archivo recibido no es válido.");
         }
-        if (!temporal.renameTo(destino)) {
+        if (!temporal.renameTo(destino))
+        {
             temporal.delete();
             throw new ArchivoException("No se pudo guardar el archivo descargado.");
         }
     }
 
     // No se confía en el servidor ni en la red: se comprueba el contenido
-    private static boolean esContenidoValido(File archivo, boolean esPdf) {
-        if (archivo.length() == 0) {
+    private static boolean esContenidoValido(File archivo, boolean esPdf)
+    {
+        if (archivo.length() == 0)
+        {
             return false;
         }
-        if (esPdf) {
-            try (InputStream entrada = new FileInputStream(archivo)) {
+        if (esPdf)
+        {
+            try (InputStream entrada = new FileInputStream(archivo))
+            {
                 byte[] cabecera = new byte[5];
                 return entrada.read(cabecera) == 5 && new String(cabecera).equals("%PDF-");
-            } catch (IOException e) {
+            }
+            catch (IOException e)
+            {
                 return false;
             }
         }

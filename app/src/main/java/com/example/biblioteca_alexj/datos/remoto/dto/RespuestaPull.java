@@ -10,8 +10,8 @@ import com.google.gson.annotations.SerializedName;
 
 import java.util.List;
 
-public class RespuestaPull {
-
+public class RespuestaPull
+{
     @SerializedName("servidor_ahora")
     public String servidorAhora;
 

@@ -17,8 +17,8 @@ import com.example.biblioteca_alexj.util.SesionUsuario;
 import com.google.android.material.textfield.TextInputEditText;
 import com.google.android.material.textfield.TextInputLayout;
 
-public class FormularioUsuarioActivity extends AppCompatActivity {
-
+public class FormularioUsuarioActivity extends AppCompatActivity
+{
     // Sin este dato crea un usuario nuevo; con él, edita ese usuario
     public static final String EXTRA_CLAVE = "clave";
 
@@ -47,11 +47,13 @@ public class FormularioUsuarioActivity extends AppCompatActivity {
     private String tipoOriginal = "alumno";
 
     @Override
-    protected void onCreate(Bundle savedInstanceState) {
+    protected void onCreate(Bundle savedInstanceState)
+    {
         super.onCreate(savedInstanceState);
 
         SesionUsuario sesion = new SesionUsuario(this);
-        if (!sesion.haySesion() || !sesion.esAdministrador()) {   // protección: solo administradores
+        if (!sesion.haySesion() || !sesion.esAdministrador())
+        {   // protección: solo administradores
             startActivity(new Intent(this, MainActivity.class));
             finish();
             return;
@@ -89,19 +91,23 @@ public class FormularioUsuarioActivity extends AppCompatActivity {
         findViewById(R.id.btnCancelar).setOnClickListener(v -> finish());
         btnGuardar.setOnClickListener(v -> guardar());
 
-        if (!esNuevo) {
+        if (!esNuevo)
+        {
             cargarUsuario();
         }
     }
 
-    private void cargarUsuario() {
+    private void cargarUsuario()
+    {
         etClave.setEnabled(false);   // la clave identifica al usuario: no se cambia
 
         repositorio.observar(claveOriginal).observe(this, usuario -> {
-            if (cargado) {
+            if (cargado)
+            {
                 return;
             }
-            if (usuario == null) {
+            if (usuario == null)
+            {
                 finish();
                 return;
             }
@@ -126,7 +132,8 @@ public class FormularioUsuarioActivity extends AppCompatActivity {
         });
     }
 
-    private void guardar() {
+    private void guardar()
+    {
         tvError.setVisibility(View.GONE);
 
         SolicitudUsuario datos = new SolicitudUsuario();
@@ -145,9 +152,12 @@ public class FormularioUsuarioActivity extends AppCompatActivity {
 
         btnGuardar.setEnabled(false);   // evita guardar dos veces con un doble toque
         repositorio.guardar(esNuevo, datos, (exito, mensaje) -> {
-            if (exito) {
+            if (exito)
+            {
                 finish();
-            } else {
+            }
+            else
+            {
                 btnGuardar.setEnabled(true);
                 tvError.setText(mensaje);
                 tvError.setVisibility(View.VISIBLE);
@@ -155,7 +165,8 @@ public class FormularioUsuarioActivity extends AppCompatActivity {
         });
     }
 
-    private static String texto(TextInputEditText campo) {
+    private static String texto(TextInputEditText campo)
+    {
         return campo.getText() == null ? "" : campo.getText().toString();
     }
 }

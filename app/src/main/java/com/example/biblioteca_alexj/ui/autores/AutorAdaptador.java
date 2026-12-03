@@ -24,14 +24,17 @@ public class AutorAdaptador extends ListAdapter<Autor, AutorAdaptador.Fila>
     }
 
     private static final DiffUtil.ItemCallback<Autor> DIFERENCIAS =
-            new DiffUtil.ItemCallback<Autor>() {
+            new DiffUtil.ItemCallback<Autor>()
+            {
                 @Override
-                public boolean areItemsTheSame(@NonNull Autor a, @NonNull Autor b) {
+                public boolean areItemsTheSame(@NonNull Autor a, @NonNull Autor b)
+                {
                     return a.idAutor.equals(b.idAutor);
                 }
 
                 @Override
-                public boolean areContentsTheSame(@NonNull Autor a, @NonNull Autor b) {
+                public boolean areContentsTheSame(@NonNull Autor a, @NonNull Autor b)
+                {
                     return a.nombre.equals(b.nombre)
                             && a.paterno.equals(b.paterno)
                             && Objects.equals(a.materno, b.materno)

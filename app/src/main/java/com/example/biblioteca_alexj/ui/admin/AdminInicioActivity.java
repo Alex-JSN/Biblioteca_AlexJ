@@ -18,17 +18,19 @@ import com.example.biblioteca_alexj.ui.prestamos.ListaPrestamosActivity;
 import com.example.biblioteca_alexj.ui.usuarios.ListaUsuariosActivity;
 import com.example.biblioteca_alexj.util.SesionUsuario;
 
-public class AdminInicioActivity extends AppCompatActivity {
-
+public class AdminInicioActivity extends AppCompatActivity
+{
     private SesionUsuario sesion;
     private TextView tvSync;
 
     @Override
-    protected void onCreate(Bundle savedInstanceState) {
+    protected void onCreate(Bundle savedInstanceState)
+    {
         super.onCreate(savedInstanceState);
 
         sesion = new SesionUsuario(this);
-        if (!sesion.haySesion() || !sesion.esAdministrador()) {   // protección: solo administradores
+        if (!sesion.haySesion() || !sesion.esAdministrador())
+        {   // protección: solo administradores
             startActivity(new Intent(this, MainActivity.class));
             finish();
             return;
@@ -50,11 +52,11 @@ public class AdminInicioActivity extends AppCompatActivity {
                 startActivity(new Intent(this, ListaEditorialesActivity.class)));
         findViewById(R.id.btnAutores).setOnClickListener(v ->
                 startActivity(new Intent(this, ListaAutoresActivity.class)));
-
         findViewById(R.id.btnSincronizar).setOnClickListener(v -> {
             Sincronizacion.pedirSincronizacion(this);
             Toast.makeText(this, "Sincronización solicitada", Toast.LENGTH_SHORT).show();
         });
+
         findViewById(R.id.btnCerrarSesion).setOnClickListener(v -> CierreSesion.cerrarSesion(this));
         findViewById(R.id.btnBorrarDatos).setOnClickListener(v -> CierreSesion.olvidarDispositivo(this));
 
@@ -66,14 +68,17 @@ public class AdminInicioActivity extends AppCompatActivity {
     }
 
     @Override
-    protected void onResume() {
+    protected void onResume()
+    {
         super.onResume();
-        if (tvSync != null) {
+        if (tvSync != null)
+        {
             mostrarEstado();
         }
     }
 
-    private void mostrarEstado() {
+    private void mostrarEstado()
+    {
         String texto = sesion.resultadoSync();
         tvSync.setText(texto == null ? "Todavía no se ha sincronizado." : texto);
     }

@@ -6,8 +6,8 @@ import android.content.SharedPreferences;
 import java.util.HashSet;
 import java.util.Set;
 
-public class SesionUsuario {
-
+public class SesionUsuario
+{
     private static final String ARCHIVO = "sesion";
     private static final String CLAVE = "claveUsuario";
     private static final String NOMBRE = "nombre";
@@ -28,7 +28,8 @@ public class SesionUsuario {
 
     private final SharedPreferences prefs;
 
-    public SesionUsuario(Context contexto) {
+    public SesionUsuario(Context contexto)
+    {
         this.prefs = contexto.getApplicationContext()
                 .getSharedPreferences(ARCHIVO, Context.MODE_PRIVATE);
     }
@@ -36,12 +37,15 @@ public class SesionUsuario {
     /* ---------------------------------------------------------- sesión */
 
     // Inicio de sesión con internet. El token y la huella se guardan cifrados.
-    public void iniciar(String claveUsuario, String nombre, String tipoUsuario,
-                        String correo, String token, String verificador) {
+    public void iniciar(String claveUsuario, String nombre, String tipoUsuario, String correo, String token, String verificador)
+    {
         String tokenCifrado;
-        try {
+        try
+        {
             tokenCifrado = AlmacenSeguro.cifrar(token);
-        } catch (Exception e) {
+        }
+        catch (Exception e)
+        {
             throw new IllegalStateException("No se pudo proteger el token", e);
         }
         prefs.edit()
@@ -59,7 +63,8 @@ public class SesionUsuario {
     }
 
     // Inicio de sesión sin internet (los datos ya estaban en el teléfono)
-    public void reactivar() {
+    public void reactivar()
+    {
         prefs.edit()
                 .putBoolean(ACTIVA, true)
                 .putBoolean(SIN_CONEXION, true)
@@ -69,72 +74,89 @@ public class SesionUsuario {
     }
 
     // Cerrar sesión: NO borra los datos locales
-    public void desactivar() {
+    public void desactivar()
+    {
         prefs.edit().putBoolean(ACTIVA, false).apply();
     }
 
     // Olvida todo (se usa al borrar los datos del teléfono)
-    public void olvidarTodo() {
+    public void olvidarTodo()
+    {
         prefs.edit().clear().apply();
     }
 
     // El servidor dijo que el token ya no sirve
-    public void invalidarToken() {
+    public void invalidarToken()
+    {
         prefs.edit().remove(TOKEN).apply();
     }
 
-    public boolean haySesion() {
+    public boolean haySesion()
+    {
         return prefs.getBoolean(ACTIVA, false) && prefs.getString(CLAVE, null) != null;
     }
 
-    public boolean esAdministrador() {
+    public boolean esAdministrador()
+    {
         return "administrador".equals(prefs.getString(TIPO, null));
     }
 
-    public String claveUsuario() {
+    public String claveUsuario()
+    {
         return prefs.getString(CLAVE, null);
     }
 
-    public String nombre() {
+    public String nombre()
+    {
         return prefs.getString(NOMBRE, "");
     }
 
     // De quién son los datos que hay guardados en este teléfono
-    public String propietarioLocal() {
+    public String propietarioLocal()
+    {
         return prefs.getString(CLAVE, null);
     }
 
-    public String correoLocal() {
+    public String correoLocal()
+    {
         return prefs.getString(CORREO, null);
     }
 
-    public String verificador() {
+    public String verificador()
+    {
         return prefs.getString(VERIFICADOR, null);
     }
 
-    public boolean entroSinConexion() {
+    public boolean entroSinConexion()
+    {
         return prefs.getBoolean(SIN_CONEXION, false);
     }
 
     // El token descifrado, o null si no hay o no se puede leer
-    public String token() {
+    public String token()
+    {
         String guardado = prefs.getString(TOKEN, null);
         return guardado == null ? null : AlmacenSeguro.descifrar(guardado);
     }
 
     /* ------------------------------------- intentos fallidos sin conexión */
 
-    public long bloqueadoHasta() {
+    public long bloqueadoHasta()
+    {
         return prefs.getLong(BLOQUEO_HASTA, 0);
     }
 
-    public void registrarFalloSinConexion() {
+    public void registrarFalloSinConexion()
+    {
         int fallos = prefs.getInt(FALLOS_SIN_CONEXION, 0) + 1;
         SharedPreferences.Editor editor = prefs.edit();
-        if (fallos >= MAX_FALLOS) {
+        if (fallos >= MAX_FALLOS)
+        {
             editor.putInt(FALLOS_SIN_CONEXION, 0)
                     .putLong(BLOQUEO_HASTA, System.currentTimeMillis() + BLOQUEO_MS);
-        } else {
+        }
+        else
+        {
             editor.putInt(FALLOS_SIN_CONEXION, fallos);
         }
         editor.apply();
@@ -142,29 +164,35 @@ public class SesionUsuario {
 
     /* ------------------------------------------------- datos de sincronización */
 
-    public String desdeSync() {
+    public String desdeSync()
+    {
         return prefs.getString(DESDE_SYNC, null);
     }
 
-    public void guardarDesdeSync(String marca) {
+    public void guardarDesdeSync(String marca)
+    {
         prefs.edit().putString(DESDE_SYNC, marca).apply();
     }
 
-    public boolean archivoSubido(String nombre) {
+    public boolean archivoSubido(String nombre)
+    {
         return prefs.getStringSet(ARCHIVOS_SUBIDOS, new HashSet<>()).contains(nombre);
     }
 
-    public void marcarArchivoSubido(String nombre) {
+    public void marcarArchivoSubido(String nombre)
+    {
         Set<String> copia = new HashSet<>(prefs.getStringSet(ARCHIVOS_SUBIDOS, new HashSet<>()));
         copia.add(nombre);
         prefs.edit().putStringSet(ARCHIVOS_SUBIDOS, copia).apply();
     }
 
-    public String resultadoSync() {
+    public String resultadoSync()
+    {
         return prefs.getString(RESULTADO_SYNC, null);
     }
 
-    public void guardarResultadoSync(String texto) {
+    public void guardarResultadoSync(String texto)
+    {
         prefs.edit().putString(RESULTADO_SYNC, texto).apply();
     }
 }

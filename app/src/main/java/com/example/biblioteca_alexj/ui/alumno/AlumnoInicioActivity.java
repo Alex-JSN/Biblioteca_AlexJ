@@ -16,17 +16,19 @@ import com.example.biblioteca_alexj.ui.libros.ListaLibrosActivity;
 import com.example.biblioteca_alexj.ui.prestamos.ListaPrestamosActivity;
 import com.example.biblioteca_alexj.util.SesionUsuario;
 
-public class AlumnoInicioActivity extends AppCompatActivity {
-
+public class AlumnoInicioActivity extends AppCompatActivity
+{
     private SesionUsuario sesion;
     private TextView tvSync;
 
     @Override
-    protected void onCreate(Bundle savedInstanceState) {
+    protected void onCreate(Bundle savedInstanceState)
+    {
         super.onCreate(savedInstanceState);
 
         sesion = new SesionUsuario(this);
-        if (!sesion.haySesion() || sesion.esAdministrador()) {   // protección: solo alumnos
+        if (!sesion.haySesion() || sesion.esAdministrador())
+        {   // protección: solo alumnos
             startActivity(new Intent(this, MainActivity.class));
             finish();
             return;
@@ -47,7 +49,8 @@ public class AlumnoInicioActivity extends AppCompatActivity {
         // Solo se consulta el usuario de la sesión actual
         new UsuarioRepositorio(this).observar(sesion.claveUsuario())
                 .observe(this, usuario -> {
-                    if (usuario == null) {
+                    if (usuario == null)
+                    {
                         return;
                     }
                     String materno = usuario.materno == null ? "" : " " + usuario.materno;
@@ -59,16 +62,20 @@ public class AlumnoInicioActivity extends AppCompatActivity {
                             + (usuario.telefono == null ? "no registrado" : usuario.telefono));
 
                     StringBuilder domicilio = new StringBuilder();
-                    if (usuario.calle != null) {
+                    if (usuario.calle != null)
+                    {
                         domicilio.append(usuario.calle);
-                        if (usuario.numeroExterior != null) {
+                        if (usuario.numeroExterior != null)
+                        {
                             domicilio.append(" ").append(usuario.numeroExterior);
                         }
                     }
-                    if (usuario.colonia != null) {
+                    if (usuario.colonia != null)
+                    {
                         domicilio.append(domicilio.length() > 0 ? ", " : "").append(usuario.colonia);
                     }
-                    if (usuario.ciudad != null) {
+                    if (usuario.ciudad != null)
+                    {
                         domicilio.append(domicilio.length() > 0 ? ", " : "").append(usuario.ciudad);
                     }
                     tvDomicilio.setText("Domicilio: "
@@ -94,14 +101,17 @@ public class AlumnoInicioActivity extends AppCompatActivity {
     }
 
     @Override
-    protected void onResume() {
+    protected void onResume()
+    {
         super.onResume();
-        if (tvSync != null) {
+        if (tvSync != null)
+        {
             mostrarEstado();
         }
     }
 
-    private void mostrarEstado() {
+    private void mostrarEstado()
+    {
         String texto = sesion.resultadoSync();
         tvSync.setText(texto == null ? "Todavía no se ha sincronizado." : texto);
     }

@@ -22,8 +22,8 @@ import retrofit2.http.Path;
 import retrofit2.http.Query;
 import retrofit2.http.Streaming;
 
-public interface ServicioApi {
-
+public interface ServicioApi
+{
     @POST("login")
     Call<RespuestaLogin> login(@Body SolicitudLogin solicitud);
 

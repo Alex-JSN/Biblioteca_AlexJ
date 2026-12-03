@@ -98,7 +98,8 @@ public class LoginActivity extends AppCompatActivity
     {
         SesionUsuario sesion = new SesionUsuario(this);
 
-        if (sesion.entroSinConexion()) {
+        if (sesion.entroSinConexion())
+        {
             Toast.makeText(this, "Entraste sin conexión. Tus cambios se enviarán cuando haya internet.",
                     Toast.LENGTH_LONG).show();
         }

@@ -18,44 +18,55 @@ import java.util.List;
 
 import retrofit2.Response;
 
-public class UsuarioRepositorio extends RepositorioBase {
-
-    public UsuarioRepositorio(Context contexto) {
+public class UsuarioRepositorio extends RepositorioBase
+{
+    public UsuarioRepositorio(Context contexto)
+    {
         super(contexto);
     }
 
-    public LiveData<List<Usuario>> listar() {
+    public LiveData<List<Usuario>> listar()
+    {
         return bd.usuarioDao().listar();
     }
 
-    public LiveData<Usuario> observar(String claveUsuario) {
+    public LiveData<Usuario> observar(String claveUsuario)
+    {
         return bd.usuarioDao().observar(claveUsuario);
     }
 
     // Los usuarios se guardan SIEMPRE en el servidor, porque llevan contraseña
-    public void guardar(boolean esNuevo, SolicitudUsuario datos, Resultado resultado) {
+    public void guardar(boolean esNuevo, SolicitudUsuario datos, Resultado resultado)
+    {
         ejecutar(resultado, () -> {
             validar(esNuevo, datos);
 
             Response<RespuestaUsuario> respuesta;
-            try {
+            try
+            {
                 ServicioApi api = ClienteApi.servicio(contexto);
                 respuesta = esNuevo
                         ? api.crearUsuario(datos).execute()
                         : api.editarUsuario(datos.claveUsuario, datos).execute();
-            } catch (IOException e) {
+            }
+            catch (IOException e)
+            {
                 throw new ReglaException("Necesitas conexión a internet para guardar usuarios.");
             }
             copiarALocal(usuarioDe(respuesta));
         });
     }
 
-    public void eliminar(String claveUsuario, Resultado resultado) {
+    public void eliminar(String claveUsuario, Resultado resultado)
+    {
         ejecutar(resultado, () -> {
             Response<RespuestaUsuario> respuesta;
-            try {
+            try
+            {
                 respuesta = ClienteApi.servicio(contexto).eliminarUsuario(claveUsuario).execute();
-            } catch (IOException e) {
+            }
+            catch (IOException e)
+            {
                 throw new ReglaException("Necesitas conexión a internet para eliminar usuarios.");
             }
             copiarALocal(usuarioDe(respuesta));   // llega con Eliminado = 1 y sale de la lista
@@ -63,18 +74,22 @@ public class UsuarioRepositorio extends RepositorioBase {
     }
 
     // El servidor ya guardó: se copia el resultado a la base local para que la lista se actualice
-    private void copiarALocal(Usuario usuario) {
+    private void copiarALocal(Usuario usuario)
+    {
         usuario.syncPendiente = 0;
         bd.usuarioDao().guardar(usuario);
     }
 
-    private Usuario usuarioDe(Response<RespuestaUsuario> respuesta) throws ReglaException {
-        if (respuesta.code() == 401) {
+    private Usuario usuarioDe(Response<RespuestaUsuario> respuesta) throws ReglaException
+    {
+        if (respuesta.code() == 401)
+        {
             new SesionUsuario(contexto).invalidarToken();
             throw new ReglaException(
                     "Tu sesión en el servidor venció. Cierra sesión e inicia de nuevo con internet.");
         }
-        if (!respuesta.isSuccessful()) {
+        if (!respuesta.isSuccessful())
+        {
             throw new ReglaException(ErrorApi.mensaje(respuesta));
         }
         exigir(respuesta.body() != null && respuesta.body().usuario != null,
@@ -84,7 +99,8 @@ public class UsuarioRepositorio extends RepositorioBase {
 
     // Las mismas reglas que aplica el servidor, para avisar antes de gastar datos.
     // El servidor las vuelve a comprobar: lo importante es lo que dice él.
-    private void validar(boolean esNuevo, SolicitudUsuario d) throws ReglaException {
+    private void validar(boolean esNuevo, SolicitudUsuario d) throws ReglaException
+    {
         d.claveUsuario = limpiar(d.claveUsuario);
         d.nombre = limpiar(d.nombre);
         d.paterno = limpiar(d.paterno);
@@ -96,7 +112,8 @@ public class UsuarioRepositorio extends RepositorioBase {
         d.ciudad = vacioANulo(d.ciudad);
         d.numeroExterior = vacioANulo(d.numeroExterior);
 
-        if (esNuevo) {
+        if (esNuevo)
+        {
             exigir(d.claveUsuario.matches("[A-Za-z0-9._-]{1,13}"),
                     "La clave solo puede tener letras, números, punto, guion y guion bajo (máximo 13 caracteres).");
         }
@@ -112,7 +129,8 @@ public class UsuarioRepositorio extends RepositorioBase {
         exigir("alumno".equals(d.tipoUsuario) || "administrador".equals(d.tipoUsuario),
                 "Elige el tipo de usuario.");
 
-        if ("alumno".equals(d.tipoUsuario)) {
+        if ("alumno".equals(d.tipoUsuario))
+        {
             exigir(d.telefono != null, "Para un alumno es obligatorio indicar el teléfono.");
             exigir(d.calle != null, "Para un alumno es obligatorio indicar la calle.");
             exigir(d.numeroExterior != null, "Para un alumno es obligatorio indicar el número exterior.");
@@ -121,17 +139,20 @@ public class UsuarioRepositorio extends RepositorioBase {
         }
 
         // La contraseña no se recorta: los espacios pueden ser parte de ella
-        if (d.contrasena != null && d.contrasena.isEmpty()) {
+        if (d.contrasena != null && d.contrasena.isEmpty())
+        {
             d.contrasena = null;
         }
-        if (esNuevo) {
+        if (esNuevo)
+        {
             exigir(d.contrasena != null, "La contraseña es obligatoria.");
         }
         exigir(d.contrasena == null || (d.contrasena.length() >= 10 && d.contrasena.length() <= 200),
                 "La contraseña debe tener entre 10 y 200 caracteres.");
     }
 
-    private static String vacioANulo(String texto) {
+    private static String vacioANulo(String texto)
+    {
         String limpio = limpiar(texto);
         return limpio.isEmpty() ? null : limpio;
     }

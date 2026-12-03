@@ -245,12 +245,17 @@ public class LibroRepositorio extends RepositorioBase
     // Baja el PDF del servidor si todavía no está en el teléfono
     public void descargarPdf(String nombre, ResultadoArchivo resultado) {
         importar(resultado, () -> {
-            try {
+            try
+            {
                 Descargas.pdf(contexto, nombre);
-            } catch (java.io.IOException e) {
+            }
+            catch (java.io.IOException e)
+            {
                 throw new ArchivoException(
                         "No se pudo descargar el PDF. Revisa tu conexión a internet.");
-            } catch (SesionVencidaException e) {
+            }
+            catch (SesionVencidaException e)
+            {
                 throw new ArchivoException(
                         "Tu sesión en el servidor venció. Cierra sesión e inicia de nuevo con internet.");
             }

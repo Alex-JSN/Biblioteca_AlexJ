@@ -12,11 +12,13 @@ import java.util.UUID;
 
 public class EditorialRepositorio extends RepositorioBase
 {
-    public EditorialRepositorio(Context contexto) {
+    public EditorialRepositorio(Context contexto)
+    {
         super(contexto);
     }
 
-    public LiveData<List<Editorial>> listar() {
+    public LiveData<List<Editorial>> listar()
+    {
         return bd.editorialDao().listar();
     }
 

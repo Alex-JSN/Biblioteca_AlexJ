@@ -12,36 +12,41 @@ import com.example.biblioteca_alexj.util.SesionUsuario;
 import com.example.biblioteca_alexj.util.VerificadorLocal;
 
 import java.io.IOException;
-
 import retrofit2.Response;
 
-public class AutenticacionRepositorio extends RepositorioBase {
-
+public class AutenticacionRepositorio extends RepositorioBase
+{
     private final SesionUsuario sesion;
 
-    public AutenticacionRepositorio(Context contexto) {
+    public AutenticacionRepositorio(Context contexto)
+    {
         super(contexto);
         this.sesion = new SesionUsuario(contexto);
     }
 
-    public void iniciarSesion(String correo, String contrasena, Resultado resultado) {
+    public void iniciarSesion(String correo, String contrasena, Resultado resultado)
+    {
         ejecutar(resultado, () -> {
             String correoLimpio = limpiar(correo);
             exigir(!correoLimpio.isEmpty() && contrasena != null && !contrasena.isEmpty(),
                     "Escribe tu correo y tu contraseña.");
 
             Response<RespuestaLogin> respuesta;
-            try {
+            try
+            {
                 respuesta = ClienteApi.servicio(contexto)
                         .login(new SolicitudLogin(correoLimpio, contrasena))
                         .execute();
-            } catch (IOException e) {
+            }
+            catch (IOException e)
+            {
                 // No hay conexión: se intenta entrar con lo que ya hay en el teléfono
                 entrarSinConexion(correoLimpio, contrasena);
                 return;
             }
 
-            if (!respuesta.isSuccessful()) {
+            if (!respuesta.isSuccessful())
+            {
                 throw new ReglaException(ErrorApi.mensaje(respuesta));
             }
 
@@ -53,7 +58,8 @@ public class AutenticacionRepositorio extends RepositorioBase {
 
             // Si en este teléfono había datos de OTRA persona, se borran antes de continuar
             String propietario = sesion.propietarioLocal();
-            if (propietario != null && !propietario.equals(usuario.claveUsuario)) {
+            if (propietario != null && !propietario.equals(usuario.claveUsuario))
+            {
                 CierreSesion.borrarDatosLocales(contexto);
             }
 
@@ -65,7 +71,8 @@ public class AutenticacionRepositorio extends RepositorioBase {
     }
 
     // Solo funciona con la misma cuenta que ya inició sesión antes en este teléfono
-    private void entrarSinConexion(String correo, String contrasena) throws ReglaException {
+    private void entrarSinConexion(String correo, String contrasena) throws ReglaException
+    {
         exigir(sesion.bloqueadoHasta() <= System.currentTimeMillis(),
                 "Demasiados intentos. Espera unos minutos e inténtalo de nuevo.");
 
@@ -73,7 +80,8 @@ public class AutenticacionRepositorio extends RepositorioBase {
                 && sesion.verificador() != null
                 && correo.equalsIgnoreCase(sesion.correoLocal());
 
-        if (!hayCuentaLocal || !VerificadorLocal.coincide(sesion.verificador(), contrasena)) {
+        if (!hayCuentaLocal || !VerificadorLocal.coincide(sesion.verificador(), contrasena))
+        {
             sesion.registrarFalloSinConexion();
             // Mismo mensaje en todos los casos: no revela si el correo existe
             throw new ReglaException("Sin conexión: solo puedes entrar sin internet con la cuenta "

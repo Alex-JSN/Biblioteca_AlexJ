@@ -24,9 +24,8 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.Locale;
 
-public class ListaUsuariosActivity extends AppCompatActivity
-        implements UsuarioAdaptador.Escuchador {
-
+public class ListaUsuariosActivity extends AppCompatActivity implements UsuarioAdaptador.Escuchador
+{
     private UsuarioRepositorio repositorio;
     private UsuarioAdaptador adaptador;
     private TextView tvVacio;
@@ -34,11 +33,13 @@ public class ListaUsuariosActivity extends AppCompatActivity
     private List<Usuario> todos = new ArrayList<>();
 
     @Override
-    protected void onCreate(Bundle savedInstanceState) {
+    protected void onCreate(Bundle savedInstanceState)
+    {
         super.onCreate(savedInstanceState);
 
         SesionUsuario sesion = new SesionUsuario(this);
-        if (!sesion.haySesion() || !sesion.esAdministrador()) {   // protección: solo administradores
+        if (!sesion.haySesion() || !sesion.esAdministrador())
+        {   // protección: solo administradores
             startActivity(new Intent(this, MainActivity.class));
             finish();
             return;
@@ -58,12 +59,14 @@ public class ListaUsuariosActivity extends AppCompatActivity
         findViewById(R.id.fabNuevo).setOnClickListener(v ->
                 startActivity(new Intent(this, FormularioUsuarioActivity.class)));
 
-        etBuscar.addTextChangedListener(new TextWatcher() {
+        etBuscar.addTextChangedListener(new TextWatcher()
+        {
             @Override
             public void beforeTextChanged(CharSequence s, int inicio, int cuenta, int despues) { }
 
             @Override
-            public void onTextChanged(CharSequence s, int inicio, int antes, int cuenta) {
+            public void onTextChanged(CharSequence s, int inicio, int antes, int cuenta)
+            {
                 filtrar();
             }
 
@@ -77,21 +80,27 @@ public class ListaUsuariosActivity extends AppCompatActivity
         });
     }
 
-    private void filtrar() {
+    private void filtrar()
+    {
         String texto = etBuscar.getText() == null
                 ? "" : etBuscar.getText().toString().trim().toLowerCase(Locale.getDefault());
 
         List<Usuario> visibles;
-        if (texto.isEmpty()) {
+        if (texto.isEmpty())
+        {
             visibles = todos;
-        } else {
+        }
+        else
+        {
             visibles = new ArrayList<>();
-            for (Usuario usuario : todos) {
+            for (Usuario usuario : todos)
+            {
                 String paraBuscar = (usuario.nombre + " " + usuario.paterno + " "
                         + (usuario.materno == null ? "" : usuario.materno) + " "
                         + usuario.claveUsuario + " " + usuario.correo)
                         .toLowerCase(Locale.getDefault());
-                if (paraBuscar.contains(texto)) {
+                if (paraBuscar.contains(texto))
+                {
                     visibles.add(usuario);
                 }
             }
@@ -101,14 +110,16 @@ public class ListaUsuariosActivity extends AppCompatActivity
     }
 
     @Override
-    public void alEditar(Usuario usuario) {
+    public void alEditar(Usuario usuario)
+    {
         Intent intent = new Intent(this, FormularioUsuarioActivity.class);
         intent.putExtra(FormularioUsuarioActivity.EXTRA_CLAVE, usuario.claveUsuario);
         startActivity(intent);
     }
 
     @Override
-    public void alEliminar(Usuario usuario) {
+    public void alEliminar(Usuario usuario)
+    {
         new MaterialAlertDialogBuilder(this)
                 .setTitle("Eliminar usuario")
                 .setMessage("¿Eliminar a " + usuario.nombre + " " + usuario.paterno + "?")

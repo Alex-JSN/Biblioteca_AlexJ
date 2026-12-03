@@ -82,9 +82,11 @@ public class LectorPdfActivity extends AppCompatActivity
                 });
     }
 
-    private void abrir(String nombrePdf) {
+    private void abrir(String nombrePdf)
+    {
         File archivo = Archivos.pdf(this, nombrePdf);
-        if (archivo.exists()) {
+        if (archivo.exists())
+        {
             abrirArchivo(archivo);
             return;
         }
@@ -92,25 +94,32 @@ public class LectorPdfActivity extends AppCompatActivity
         // El PDF todavía no está en el teléfono: se descarga ahora
         Toast.makeText(this, "Descargando el libro...", Toast.LENGTH_SHORT).show();
         repositorio.descargarPdf(nombrePdf, (nombre, error) -> {
-            if (error != null) {
+            if (error != null)
+            {
                 avisarYCerrar(error);
-            } else {
+            }
+            else
+            {
                 abrirArchivo(archivo);
             }
         });
     }
 
-    private void abrirArchivo(File archivo) {
+    private void abrirArchivo(File archivo)
+    {
         int ancho = getResources().getDisplayMetrics().widthPixels;
 
         // Abrir el PDF lee el archivo: se hace en segundo plano
         BaseDatos.EJECUTOR.execute(() -> {
             ParcelFileDescriptor descriptor = null;
             PdfRenderer renderer = null;
-            try {
+            try
+            {
                 descriptor = ParcelFileDescriptor.open(archivo, ParcelFileDescriptor.MODE_READ_ONLY);
                 renderer = new PdfRenderer(descriptor);   // falla con PDF protegidos con contraseña
-            } catch (Exception e) {
+            }
+            catch (Exception e)
+            {
                 Log.e("LectorPdf", "No se pudo abrir el PDF", e);
                 cerrarSilencioso(descriptor);
                 HiloPrincipal.ejecutar(() -> avisarYCerrar("No se pudo abrir el PDF."));
@@ -120,7 +129,8 @@ public class LectorPdfActivity extends AppCompatActivity
             final ParcelFileDescriptor descriptorFinal = descriptor;
             final PdfRenderer rendererFinal = renderer;
             HiloPrincipal.ejecutar(() -> {
-                if (isDestroyed()) {
+                if (isDestroyed())
+                {
                     rendererFinal.close();
                     cerrarSilencioso(descriptorFinal);
                     return;

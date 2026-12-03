@@ -64,7 +64,8 @@ public class ListaLibrosActivity extends AppCompatActivity implements LibroAdapt
         }
 
         TextInputEditText etBuscar = findViewById(R.id.etBuscar);
-        etBuscar.addTextChangedListener(new TextWatcher() {
+        etBuscar.addTextChangedListener(new TextWatcher()
+        {
             @Override
             public void beforeTextChanged(CharSequence s, int inicio, int cuenta, int despues) { }
 

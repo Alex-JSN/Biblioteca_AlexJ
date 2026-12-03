@@ -18,19 +18,21 @@ import java.util.concurrent.TimeUnit;
 
 // Programa la sincronización. Android la lanza cuando HAY internet:
 // si no lo hay, espera y la ejecuta sola cuando vuelva.
-public class Sincronizacion {
-
+public class Sincronizacion
+{
     private static final String TRABAJO_PEDIDO = "sync_pedido";
     private static final String TRABAJO_PERIODICO = "sync_periodico";
 
-    private static Constraints conRed() {
+    private static Constraints conRed()
+    {
         return new Constraints.Builder()
                 .setRequiredNetworkType(NetworkType.CONNECTED)
                 .build();
     }
 
     // Una sincronización lo antes posible (cuando haya internet)
-    public static void pedirSincronizacion(Context contexto) {
+    public static void pedirSincronizacion(Context contexto)
+    {
         OneTimeWorkRequest pedido = new OneTimeWorkRequest.Builder(TrabajoSincronizacion.class)
                 .setConstraints(conRed())
                 .setBackoffCriteria(BackoffPolicy.EXPONENTIAL, 30, TimeUnit.SECONDS)
@@ -40,7 +42,8 @@ public class Sincronizacion {
     }
 
     // Una vez cada 15 minutos (es lo mínimo que permite Android)
-    public static void programarPeriodica(Context contexto) {
+    public static void programarPeriodica(Context contexto)
+    {
         PeriodicWorkRequest periodico =
                 new PeriodicWorkRequest.Builder(TrabajoSincronizacion.class, 15, TimeUnit.MINUTES)
                         .setConstraints(conRed())
@@ -50,12 +53,14 @@ public class Sincronizacion {
     }
 
     // Para que las pantallas se enteren de cuándo cambia el estado
-    public static LiveData<List<WorkInfo>> estado(Context contexto) {
+    public static LiveData<List<WorkInfo>> estado(Context contexto)
+    {
         return WorkManager.getInstance(contexto.getApplicationContext())
                 .getWorkInfosForUniqueWorkLiveData(TRABAJO_PEDIDO);
     }
 
-    public static void cancelarTodo(Context contexto) {
+    public static void cancelarTodo(Context contexto)
+    {
         WorkManager manager = WorkManager.getInstance(contexto.getApplicationContext());
         manager.cancelUniqueWork(TRABAJO_PEDIDO);
         manager.cancelUniqueWork(TRABAJO_PERIODICO);

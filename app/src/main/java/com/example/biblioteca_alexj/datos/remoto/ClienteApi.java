@@ -21,7 +21,6 @@ public class ClienteApi
     public static final String URL_BASE = "https://biblioteca.alwaysdata.net/";
     private static volatile ServicioApi servicio;
     private static volatile Gson gson;
-
     public static ServicioApi servicio(Context contexto)
     {
         if (servicio == null)
@@ -62,7 +61,8 @@ public class ClienteApi
 
     // Convierte entre las entidades de Room y el JSON del servidor:
     //  - campos camelCase de Java  <->  columnas PascalCase (claveUsuario <-> ClaveUsuario, isbn <-> ISBN)
-    //  - los campos que solo existen en el teléfono (syncPendiente, pdfLocal) nunca viajan
+    //  - los campos que solo existen en el teléfono (syncPendiente, pdfLocal, contrasenaPendiente)
+    //    nunca viajan dentro de una entidad
     public static Gson gson()
     {
         if (gson == null)
@@ -84,13 +84,14 @@ public class ClienteApi
                                 }
                                 return Character.toUpperCase(nombre.charAt(0)) + nombre.substring(1);
                             })
-                            .setExclusionStrategies(new ExclusionStrategy(){
+                            .setExclusionStrategies(new ExclusionStrategy() {
                                 @Override
                                 public boolean shouldSkipField(FieldAttributes campo)
                                 {
                                     return esEntidad(campo.getDeclaringClass())
                                             && (campo.getName().equals("syncPendiente")
-                                            || campo.getName().equals("pdfLocal"));
+                                            || campo.getName().equals("pdfLocal")
+                                            || campo.getName().equals("contrasenaPendiente"));
                                 }
 
                                 @Override

@@ -26,7 +26,7 @@ public class AutenticacionRepositorio extends RepositorioBase
 
     public void iniciarSesion(String correo, String contrasena, Resultado resultado)
     {
-        ejecutar(resultado, () -> {
+        ejecutar(resultado, false, () -> {
             String correoLimpio = limpiar(correo);
             exigir(!correoLimpio.isEmpty() && contrasena != null && !contrasena.isEmpty(),
                     "Escribe tu correo y tu contraseña.");

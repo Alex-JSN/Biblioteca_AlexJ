@@ -7,9 +7,11 @@ import android.graphics.BitmapFactory;
 import android.net.Uri;
 
 import java.io.File;
+import java.io.FileInputStream;
 import java.io.FileOutputStream;
 import java.io.IOException;
 import java.io.InputStream;
+import java.io.OutputStream;
 import java.util.UUID;
 
 public class Archivos
@@ -22,9 +24,74 @@ public class Archivos
         return archivo(contexto, "portadas", nombre);
     }
 
+    // Archivo con el nombre que tiene en el servidor (UUID.pdf). También se usa como
+    // nombre temporal mientras el administrador todavía no guarda el libro.
     public static File pdf(Context contexto, String nombre)
     {
         return archivo(contexto, "pdfs", nombre);
+    }
+
+    // Nombre del PDF dentro del teléfono: el ISBN del libro, sin caracteres que Android no acepte
+    public static String nombrePdfLocal(String isbn)
+    {
+        String limpio = (isbn == null) ? "" : isbn.trim().replaceAll("[^A-Za-z0-9._-]", "_");
+        while (limpio.startsWith("."))
+        {
+            limpio = "_" + limpio.substring(1);
+        }
+        if (limpio.isEmpty())
+        {
+            limpio = "libro";
+        }
+        return limpio + ".pdf";
+    }
+
+    // El PDF del libro tal como se guarda en el teléfono: ISBN.pdf
+    public static File pdfDeLibro(Context contexto, String isbn)
+    {
+        return pdf(contexto, nombrePdfLocal(isbn));
+    }
+
+    // Convierte un PDF guardado con su nombre del servidor (UUID.pdf) en ISBN.pdf.
+    // Devuelve false si no existe ese archivo o no se pudo mover.
+    public static boolean adoptarPdf(Context contexto, String nombreServidor, String isbn)
+    {
+        File origen = pdf(contexto, nombreServidor);
+        File destino = pdfDeLibro(contexto, isbn);
+
+        if (!origen.isFile())
+        {
+            return false;
+        }
+        if (origen.getAbsolutePath().equals(destino.getAbsolutePath()))
+        {
+            return true;
+        }
+
+        destino.delete();   // si había una copia anterior, se reemplaza
+        if (origen.renameTo(destino))
+        {
+            return true;
+        }
+
+        // Plan B: copiar y borrar el original
+        try (InputStream entrada = new FileInputStream(origen);
+             OutputStream salida = new FileOutputStream(destino))
+        {
+            byte[] buffer = new byte[8192];
+            int leidos;
+            while ((leidos = entrada.read(buffer)) != -1)
+            {
+                salida.write(buffer, 0, leidos);
+            }
+        }
+        catch (IOException e)
+        {
+            destino.delete();
+            return false;
+        }
+        origen.delete();
+        return true;
     }
 
     private static File archivo(Context contexto, String carpeta, String nombre)
@@ -93,7 +160,8 @@ public class Archivos
         return nombre;
     }
 
-    // Copia el PDF elegido a la carpeta de la app. Devuelve el nombre creado (UUID.pdf).
+    // Copia el PDF elegido a la carpeta de la app con un nombre temporal (UUID.pdf).
+    // Al guardar el libro, ese archivo pasa a llamarse ISBN.pdf.
     public static String importarPdf(Context contexto, Uri uri) throws ArchivoException, IOException
     {
         String nombre = UUID.randomUUID() + ".pdf";

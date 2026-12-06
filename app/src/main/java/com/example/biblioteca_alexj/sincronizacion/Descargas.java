@@ -26,17 +26,17 @@ public class Descargas
 {
     public static void portada(Context contexto, String nombre) throws Exception
     {
-        descargar(contexto, false, nombre);
+        descargar(contexto, false, nombre, Archivos.portada(contexto, nombre));
     }
 
-    public static void pdf(Context contexto, String nombre) throws Exception
+    // En el servidor el PDF se llama nombreServidor (UUID.pdf); en el teléfono se guarda como ISBN.pdf
+    public static void pdf(Context contexto, String nombreServidor, String isbn) throws Exception
     {
-        descargar(contexto, true, nombre);
+        descargar(contexto, true, nombreServidor, Archivos.pdfDeLibro(contexto, isbn));
     }
 
-    private static void descargar(Context contexto, boolean esPdf, String nombre) throws Exception
+    private static void descargar(Context contexto, boolean esPdf, String nombreServidor, File destino) throws Exception
     {
-        File destino = esPdf ? Archivos.pdf(contexto, nombre) : Archivos.portada(contexto, nombre);
         if (destino.isFile())
         {
             return;   // ya está en el teléfono
@@ -44,7 +44,7 @@ public class Descargas
 
         ServicioApi api = ClienteApi.servicio(contexto);
         Response<ResponseBody> respuesta =
-                (esPdf ? api.descargarPdf(nombre) : api.descargarPortada(nombre)).execute();
+                (esPdf ? api.descargarPdf(nombreServidor) : api.descargarPortada(nombreServidor)).execute();
 
         if (respuesta.code() == 401)
         {
@@ -60,7 +60,7 @@ public class Descargas
         }
 
         // Se descarga a un archivo temporal y solo al final se renombra: nunca queda un archivo a medias
-        File temporal = new File(destino.getParentFile(), nombre + ".tmp");
+        File temporal = new File(destino.getParentFile(), destino.getName() + ".tmp");
         try (ResponseBody cuerpo = respuesta.body();
              InputStream entrada = cuerpo.byteStream();
              FileOutputStream salida = new FileOutputStream(temporal))

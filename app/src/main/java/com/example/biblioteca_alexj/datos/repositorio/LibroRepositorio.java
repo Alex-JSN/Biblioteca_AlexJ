@@ -1,30 +1,30 @@
 package com.example.biblioteca_alexj.datos.repositorio;
 
+import android.content.Context;
 import android.net.Uri;
 import android.util.Log;
 
-import com.example.biblioteca_alexj.datos.local.BaseDatos;
-import com.example.biblioteca_alexj.util.ArchivoException;
-import com.example.biblioteca_alexj.util.Archivos;
-import com.example.biblioteca_alexj.util.HiloPrincipal;
-
-import android.content.Context;
-
 import androidx.lifecycle.LiveData;
 
+import com.example.biblioteca_alexj.datos.local.BaseDatos;
 import com.example.biblioteca_alexj.datos.local.entidad.Autor;
 import com.example.biblioteca_alexj.datos.local.entidad.Editorial;
 import com.example.biblioteca_alexj.datos.local.entidad.Libro;
 import com.example.biblioteca_alexj.datos.local.entidad.LibroAutor;
+import com.example.biblioteca_alexj.sincronizacion.Descargas;
+import com.example.biblioteca_alexj.sincronizacion.SesionVencidaException;
+import com.example.biblioteca_alexj.util.ArchivoException;
+import com.example.biblioteca_alexj.util.Archivos;
 import com.example.biblioteca_alexj.util.Fechas;
+import com.example.biblioteca_alexj.util.HiloPrincipal;
+import com.example.biblioteca_alexj.util.SesionUsuario;
 
+import java.io.File;
+import java.io.IOException;
 import java.util.ArrayList;
 import java.util.HashSet;
 import java.util.List;
 import java.util.Set;
-
-import com.example.biblioteca_alexj.sincronizacion.Descargas;
-import com.example.biblioteca_alexj.sincronizacion.SesionVencidaException;
 
 public class LibroRepositorio extends RepositorioBase
 {
@@ -109,10 +109,19 @@ public class LibroRepositorio extends RepositorioBase
             // Si el ISBN pertenecía a un libro eliminado, se reutiliza su fila
             Libro libro = (existente != null) ? existente : new Libro();
 
-            // Si cambió el PDF, la copia descargada ya no sirve
+            // Si cambió el PDF, la copia que había en el teléfono ya no corresponde
             if (!pdfLimpio.equals(libro.pdf))
             {
                 libro.pdfLocal = null;
+            }
+
+            // Un PDF recién elegido está guardado con su nombre temporal (UUID.pdf):
+            // aquí pasa a llamarse ISBN.pdf, y se anota de qué versión es esa copia
+            if (Archivos.pdf(contexto, pdfLimpio).isFile())
+            {
+                exigir(Archivos.adoptarPdf(contexto, pdfLimpio, isbnLimpio),
+                        "No se pudo guardar el PDF en el teléfono.");
+                libro.pdfLocal = pdfLimpio;
             }
 
             libro.isbn = isbnLimpio;
@@ -139,6 +148,10 @@ public class LibroRepositorio extends RepositorioBase
             exigir(bd.libroDao().contarPrestamosActivos(isbn) == 0,
                     "No se puede eliminar: el libro tiene préstamos sin devolver.");
             bd.libroDao().eliminar(isbn, Fechas.ahoraUtc());
+
+            // La copia del PDF en este teléfono ya no hace falta
+            Archivos.pdfDeLibro(contexto, isbn).delete();
+            bd.libroDao().guardarRutaPdf(isbn, null);
         });
     }
 
@@ -198,7 +211,6 @@ public class LibroRepositorio extends RepositorioBase
         String ejecutar() throws Exception;
     }
 
-    // Copiar archivos es trabajo pesado: va en segundo plano
     // Copiar archivos o validar permisos: va en segundo plano
     private void importar(ResultadoArchivo resultado, Importacion importacion)
     {
@@ -224,7 +236,8 @@ public class LibroRepositorio extends RepositorioBase
         });
     }
 
-    // Si puede leer, devuelve el nombre del archivo PDF del libro
+    // Comprueba si puede leer el libro. El alumno necesita un préstamo sin devolver
+    // y que no haya vencido. Si puede, devuelve el nombre del PDF en el servidor.
     public void autorizarLectura(String claveUsuario, boolean esAdministrador,
                                  String isbn, ResultadoArchivo resultado)
     {
@@ -234,22 +247,49 @@ public class LibroRepositorio extends RepositorioBase
 
             if (!esAdministrador)
             {
-                exigir(claveUsuario != null
-                                && bd.prestamoDao().contarActivosDeUsuarioYLibro(claveUsuario, isbn) > 0,
+                String salida = (claveUsuario == null)
+                        ? null : bd.prestamoDao().salidaActiva(claveUsuario, isbn);
+                exigir(salida != null,
                         "Solo puedes leer este libro mientras tengas el préstamo sin devolver.");
+                exigir(!Fechas.vencido(salida, new SesionUsuario(contexto).diasPrestamo()),
+                        "El préstamo de este libro venció. Ya no puedes leerlo.");
             }
             return libro.pdf;
         });
     }
 
-    // Baja el PDF del servidor si todavía no está en el teléfono
-    public void descargarPdf(String nombre, ResultadoArchivo resultado) {
+    // Deja listo ISBN.pdf en el teléfono: lo usa si ya está y es la versión vigente,
+    // adopta una copia con el nombre antiguo, o lo descarga del servidor.
+    // Devuelve el ISBN; el archivo se abre con Archivos.pdfDeLibro(...).
+    public void prepararPdf(String isbn, ResultadoArchivo resultado)
+    {
         importar(resultado, () -> {
+            Libro libro = bd.libroDao().obtener(isbn);
+            exigir(libro != null && libro.eliminado == 0, "El libro no existe.");
+
+            File local = Archivos.pdfDeLibro(contexto, isbn);
+            if (local.isFile() && libro.pdf.equals(libro.pdfLocal))
+            {
+                return isbn;   // la copia del teléfono es la versión vigente
+            }
+
+            // Copia guardada con el nombre antiguo (UUID.pdf): se renombra en vez de volver a bajarla
+            if (Archivos.adoptarPdf(contexto, libro.pdf, isbn))
+            {
+                bd.libroDao().guardarRutaPdf(isbn, libro.pdf);
+                return isbn;
+            }
+
+            local.delete();   // si había una copia de una versión anterior, ya no sirve
             try
             {
-                Descargas.pdf(contexto, nombre);
+                Descargas.pdf(contexto, libro.pdf, isbn);
             }
-            catch (java.io.IOException e)
+            catch (ArchivoException e)
+            {
+                throw e;
+            }
+            catch (IOException e)
             {
                 throw new ArchivoException(
                         "No se pudo descargar el PDF. Revisa tu conexión a internet.");
@@ -259,7 +299,9 @@ public class LibroRepositorio extends RepositorioBase
                 throw new ArchivoException(
                         "Tu sesión en el servidor venció. Cierra sesión e inicia de nuevo con internet.");
             }
-            return nombre;
+
+            bd.libroDao().guardarRutaPdf(isbn, libro.pdf);
+            return isbn;
         });
     }
 }

@@ -32,6 +32,7 @@ public class LectorPdfActivity extends AppCompatActivity
     private TextView tvPagina;
     private PaginaPdfAdaptador adaptador;
     private LibroRepositorio repositorio;
+    private String isbn;
 
     @Override
     protected void onCreate(Bundle savedInstanceState)
@@ -39,7 +40,7 @@ public class LectorPdfActivity extends AppCompatActivity
         super.onCreate(savedInstanceState);
 
         SesionUsuario sesion = new SesionUsuario(this);
-        String isbn = getIntent().getStringExtra(EXTRA_ISBN);
+        isbn = getIntent().getStringExtra(EXTRA_ISBN);
         if (!sesion.haySesion() || isbn == null)
         {
             finish();
@@ -60,7 +61,7 @@ public class LectorPdfActivity extends AppCompatActivity
             }
         });
 
-        repositorio = new LibroRepositorio(this);
+        repositorio = new LibroRepositorio(this);   // atributo de la clase (sin declarar de nuevo)
         repositorio.observar(isbn).observe(this, libro -> {
             if (libro != null)
             {
@@ -68,39 +69,44 @@ public class LectorPdfActivity extends AppCompatActivity
             }
         });
 
-        // Primero se comprueba el permiso; solo entonces se abre el archivo
+        // Primero se comprueba el permiso; solo entonces se prepara y se abre el archivo
         repositorio.autorizarLectura(sesion.claveUsuario(), sesion.esAdministrador(), isbn,
                 (nombrePdf, error) -> {
+                    if (isDestroyed())
+                    {
+                        return;
+                    }
                     if (error != null)
                     {
                         avisarYCerrar(error);
                     }
                     else
                     {
-                        abrir(nombrePdf);
+                        abrir();
                     }
                 });
     }
 
-    private void abrir(String nombrePdf)
+    // Deja ISBN.pdf en el teléfono (lo descarga si hace falta) y lo abre
+    private void abrir()
     {
-        File archivo = Archivos.pdf(this, nombrePdf);
-        if (archivo.exists())
+        if (!Archivos.pdfDeLibro(this, isbn).isFile())
         {
-            abrirArchivo(archivo);
-            return;
+            Toast.makeText(this, "Descargando el libro...", Toast.LENGTH_SHORT).show();
         }
 
-        // El PDF todavía no está en el teléfono: se descarga ahora
-        Toast.makeText(this, "Descargando el libro...", Toast.LENGTH_SHORT).show();
-        repositorio.descargarPdf(nombrePdf, (nombre, error) -> {
+        repositorio.prepararPdf(isbn, (nombre, error) -> {
+            if (isDestroyed())
+            {
+                return;
+            }
             if (error != null)
             {
                 avisarYCerrar(error);
             }
             else
             {
-                abrirArchivo(archivo);
+                abrirArchivo(Archivos.pdfDeLibro(this, isbn));
             }
         });
     }

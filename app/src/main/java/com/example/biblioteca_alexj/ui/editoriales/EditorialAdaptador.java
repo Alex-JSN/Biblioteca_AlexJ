@@ -12,6 +12,7 @@ import androidx.recyclerview.widget.RecyclerView;
 
 import com.example.biblioteca_alexj.R;
 import com.example.biblioteca_alexj.datos.local.entidad.Editorial;
+import com.example.biblioteca_alexj.util.Pendiente;
 
 public class EditorialAdaptador extends ListAdapter<Editorial, EditorialAdaptador.Fila>
 {
@@ -22,20 +23,21 @@ public class EditorialAdaptador extends ListAdapter<Editorial, EditorialAdaptado
     }
 
     private static final DiffUtil.ItemCallback<Editorial> DIFERENCIAS = new DiffUtil.ItemCallback<Editorial>()
-            {
-                @Override
-                public boolean areItemsTheSame(@NonNull Editorial a, @NonNull Editorial b)
-                {
-                    return a.idEditorial.equals(b.idEditorial);
-                }
+    {
+        @Override
+        public boolean areItemsTheSame(@NonNull Editorial a, @NonNull Editorial b)
+        {
+            return a.idEditorial.equals(b.idEditorial);
+        }
 
-                @Override
-                public boolean areContentsTheSame(@NonNull Editorial a, @NonNull Editorial b)
-                {
-                    return a.editorial.equals(b.editorial)
-                            && a.actualizadoEn.equals(b.actualizadoEn);
-                }
-            };
+        @Override
+        public boolean areContentsTheSame(@NonNull Editorial a, @NonNull Editorial b)
+        {
+            return a.editorial.equals(b.editorial)
+                    && a.actualizadoEn.equals(b.actualizadoEn)
+                    && a.syncPendiente == b.syncPendiente;
+        }
+    };
 
     private final Escuchador escuchador;
 
@@ -59,6 +61,7 @@ public class EditorialAdaptador extends ListAdapter<Editorial, EditorialAdaptado
     {
         Editorial editorial = getItem(posicion);
         fila.tvNombre.setText(editorial.editorial);
+        Pendiente.marcar(fila.tvNombre, editorial.syncPendiente == 1);
         fila.btnEditar.setOnClickListener(v -> escuchador.alEditar(editorial));
         fila.btnEliminar.setOnClickListener(v -> escuchador.alEliminar(editorial));
     }

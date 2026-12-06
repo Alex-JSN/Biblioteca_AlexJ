@@ -14,6 +14,7 @@ public class CuerpoPush
 {
     public List<Editorial> editoriales = new ArrayList<>();
     public List<Autor> autores = new ArrayList<>();
+    public List<UsuarioPush> usuarios = new ArrayList<>();
     public List<Libro> libros = new ArrayList<>();
 
     @SerializedName("libros_autores")

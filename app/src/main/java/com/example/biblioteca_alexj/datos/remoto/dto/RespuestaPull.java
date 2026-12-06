@@ -15,6 +15,9 @@ public class RespuestaPull
     @SerializedName("servidor_ahora")
     public String servidorAhora;
 
+    @SerializedName("dias_prestamo")
+    public Integer diasPrestamo;
+
     public List<Editorial> editoriales;
     public List<Autor> autores;
     public List<Usuario> usuarios;

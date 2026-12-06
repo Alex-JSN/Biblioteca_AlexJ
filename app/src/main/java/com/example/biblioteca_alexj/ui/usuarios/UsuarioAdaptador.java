@@ -12,6 +12,7 @@ import androidx.recyclerview.widget.RecyclerView;
 
 import com.example.biblioteca_alexj.R;
 import com.example.biblioteca_alexj.datos.local.entidad.Usuario;
+import com.example.biblioteca_alexj.util.Pendiente;
 
 import java.util.Objects;
 
@@ -39,7 +40,8 @@ public class UsuarioAdaptador extends ListAdapter<Usuario, UsuarioAdaptador.Fila
                             && a.correo.equals(b.correo)
                             && a.tipoUsuario.equals(b.tipoUsuario)
                             && Objects.equals(a.telefono, b.telefono)
-                            && a.actualizadoEn.equals(b.actualizadoEn);
+                            && a.actualizadoEn.equals(b.actualizadoEn)
+                            && a.syncPendiente == b.syncPendiente;
                 }
             };
 
@@ -71,6 +73,7 @@ public class UsuarioAdaptador extends ListAdapter<Usuario, UsuarioAdaptador.Fila
         fila.tvNombre.setText(usuario.nombre + " " + usuario.paterno + materno);
         fila.tvDatos.setText(usuario.claveUsuario + " · "
                 + ("administrador".equals(usuario.tipoUsuario) ? "Administrador" : "Alumno"));
+        Pendiente.marcar(fila.tvDatos, usuario.syncPendiente == 1);
         fila.tvCorreo.setText(usuario.correo);
 
         if (usuario.telefono == null)

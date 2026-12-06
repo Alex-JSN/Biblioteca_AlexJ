@@ -29,10 +29,6 @@ public class Usuario
     @ColumnInfo(name = "Materno")
     public String materno;
 
-    @Nullable
-    @ColumnInfo(name = "Telefono")
-    public String telefono;
-
     @NonNull
     @ColumnInfo(name = "Correo")
     public String correo;
@@ -40,6 +36,10 @@ public class Usuario
     @NonNull
     @ColumnInfo(name = "TipoUsuario")
     public String tipoUsuario;          // "administrador" o "alumno"
+
+    @Nullable
+    @ColumnInfo(name = "Telefono")
+    public String telefono;
 
     @Nullable
     @ColumnInfo(name = "Calle")
@@ -56,6 +56,10 @@ public class Usuario
     @Nullable
     @ColumnInfo(name = "NumeroExterior")
     public String numeroExterior;
+
+    @Nullable
+    @ColumnInfo(name = "ContrasenaPendiente")   // solo local: contraseña inicial CIFRADA, hasta que el servidor la reciba
+    public String contrasenaPendiente;
 
     @NonNull
     @ColumnInfo(name = "ActualizadoEn")

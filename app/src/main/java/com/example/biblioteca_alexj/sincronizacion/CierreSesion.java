@@ -46,6 +46,7 @@ public class CierreSesion
     {
         return bd.editorialDao().pendientes().size()
                 + bd.autorDao().pendientes().size()
+                + bd.usuarioDao().pendientes().size()
                 + bd.libroDao().pendientes().size()
                 + bd.libroAutorDao().pendientes().size()
                 + bd.prestamoDao().pendientes().size();

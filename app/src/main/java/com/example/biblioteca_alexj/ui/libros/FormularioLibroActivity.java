@@ -407,7 +407,18 @@ public class FormularioLibroActivity extends AppCompatActivity
 
     private void mostrarPdf()
     {
-        tvPdf.setText(pdfNombre == null ? "Ningún PDF seleccionado" : "PDF: " + pdfNombre);
+        if (pdfNombre == null)
+        {
+            tvPdf.setText("Ningún PDF seleccionado");
+        }
+        else if (esNuevo || !pdfNombre.equals(pdfOriginal))
+        {
+            tvPdf.setText("PDF seleccionado (se guardará con el ISBN como nombre)");
+        }
+        else
+        {
+            tvPdf.setText("PDF: " + Archivos.nombrePdfLocal(isbnOriginal));
+        }
     }
 
     private void mostrarError(String mensaje)

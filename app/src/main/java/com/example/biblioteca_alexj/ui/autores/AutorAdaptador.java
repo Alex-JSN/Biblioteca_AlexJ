@@ -12,6 +12,7 @@ import androidx.recyclerview.widget.RecyclerView;
 
 import com.example.biblioteca_alexj.R;
 import com.example.biblioteca_alexj.datos.local.entidad.Autor;
+import com.example.biblioteca_alexj.util.Pendiente;
 
 import java.util.Objects;
 
@@ -38,7 +39,8 @@ public class AutorAdaptador extends ListAdapter<Autor, AutorAdaptador.Fila>
                     return a.nombre.equals(b.nombre)
                             && a.paterno.equals(b.paterno)
                             && Objects.equals(a.materno, b.materno)
-                            && a.actualizadoEn.equals(b.actualizadoEn);
+                            && a.actualizadoEn.equals(b.actualizadoEn)
+                            && a.syncPendiente == b.syncPendiente;
                 }
             };
 
@@ -65,6 +67,7 @@ public class AutorAdaptador extends ListAdapter<Autor, AutorAdaptador.Fila>
         Autor autor = getItem(posicion);
         String materno = autor.materno == null ? "" : " " + autor.materno;
         fila.tvNombre.setText(autor.nombre + " " + autor.paterno + materno);
+        Pendiente.marcar(fila.tvNombre, autor.syncPendiente == 1);
         fila.btnEditar.setOnClickListener(v -> escuchador.alEditar(autor));
         fila.btnEliminar.setOnClickListener(v -> escuchador.alEliminar(autor));
     }

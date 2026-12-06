@@ -17,6 +17,9 @@ import com.example.biblioteca_alexj.datos.remoto.ServicioApi;
 import com.example.biblioteca_alexj.datos.remoto.dto.CuerpoPush;
 import com.example.biblioteca_alexj.datos.remoto.dto.RespuestaPull;
 import com.example.biblioteca_alexj.datos.remoto.dto.RespuestaPush;
+import com.example.biblioteca_alexj.datos.remoto.dto.SolicitudDevolucion;
+import com.example.biblioteca_alexj.datos.remoto.dto.UsuarioPush;
+import com.example.biblioteca_alexj.util.AlmacenSeguro;
 import com.example.biblioteca_alexj.util.Archivos;
 import com.example.biblioteca_alexj.util.SesionUsuario;
 
@@ -99,6 +102,10 @@ public class Sincronizador
                 subirArchivos(app, bd, api, sesion, avisos);   // 1) archivos primero
                 enviarCambios(bd, api, avisos);                // 2) luego los datos
             }
+            else
+            {
+                devolverComoAlumno(bd, api, avisos);           // el alumno solo envía devoluciones
+            }
             recibirCambios(app, bd, api, sesion);              // 3) y se recibe lo nuevo
 
             if (!admin)
@@ -152,18 +159,30 @@ public class Sincronizador
             {
                 continue;
             }
-            subirSiHaceFalta(app, api, sesion, false, libro.portada, avisos);
-            subirSiHaceFalta(app, api, sesion, true, libro.pdf, avisos);
+            subirSiHaceFalta(app, api, sesion, false, libro.portada,
+                    Archivos.portada(app, libro.portada), avisos);
+            subirSiHaceFalta(app, api, sesion, true, libro.pdf,
+                    archivoPdfParaSubir(app, libro), avisos);
         }
     }
 
-    private static void subirSiHaceFalta(Context app, ServicioApi api, SesionUsuario sesion, boolean esPdf, String nombre, List<String> avisos) throws Exception
+    // El PDF se guarda en el teléfono como ISBN.pdf, pero en el servidor se llama como libro.pdf (UUID)
+    private static File archivoPdfParaSubir(Context app, Libro libro)
+    {
+        File porIsbn = Archivos.pdfDeLibro(app, libro.isbn);
+        if (porIsbn.isFile() && libro.pdf.equals(libro.pdfLocal))
+        {
+            return porIsbn;
+        }
+        return Archivos.pdf(app, libro.pdf);   // copia con el nombre antiguo, si todavía existe
+    }
+
+    private static void subirSiHaceFalta(Context app, ServicioApi api, SesionUsuario sesion, boolean esPdf, String nombre, File archivo, List<String> avisos) throws Exception
     {
         if (nombre == null || sesion.archivoSubido(nombre))
         {
             return;
         }
-        File archivo = esPdf ? Archivos.pdf(app, nombre) : Archivos.portada(app, nombre);
         if (!archivo.isFile())
         {
             return;   // no está en este teléfono: ya vino del servidor, no hay nada que subir
@@ -216,8 +235,16 @@ public class Sincronizador
         cuerpo.librosAutores = primeros(bd.libroAutorDao().pendientes());
         cuerpo.prestamos = primeros(bd.prestamoDao().pendientes());
 
+        // Los usuarios llevan su contraseña inicial (descifrada solo para enviarla por HTTPS)
+        for (Usuario usuario : primeros(bd.usuarioDao().pendientes()))
+        {
+            String contrasena = usuario.contrasenaPendiente == null
+                    ? null : AlmacenSeguro.descifrar(usuario.contrasenaPendiente);
+            cuerpo.usuarios.add(new UsuarioPush(usuario, contrasena));
+        }
+
         int total = cuerpo.editoriales.size() + cuerpo.autores.size() + cuerpo.libros.size()
-                + cuerpo.librosAutores.size() + cuerpo.prestamos.size();
+                + cuerpo.librosAutores.size() + cuerpo.prestamos.size() + cuerpo.usuarios.size();
         if (total == 0)
         {
             return;
@@ -234,6 +261,10 @@ public class Sincronizador
         {
             bd.autorDao().marcarSincronizado(id);
         }
+        for (String id : aceptados(respuesta, "usuarios"))
+        {
+            bd.usuarioDao().marcarSincronizado(id);   // también borra la contraseña pendiente
+        }
         for (String id : aceptados(respuesta, "libros"))
         {
             bd.libroDao().marcarSincronizado(id);
@@ -241,8 +272,7 @@ public class Sincronizador
         for (String id : aceptados(respuesta, "libros_autores"))
         {
             int corte = id.indexOf('|');           // el servidor lo identifica como "ISBN|IdAutor"
-            if (corte > 0)
-            {
+            if (corte > 0) {
                 bd.libroAutorDao().marcarSincronizado(id.substring(0, corte), id.substring(corte + 1));
             }
         }
@@ -270,6 +300,45 @@ public class Sincronizador
         }
     }
 
+    // El alumno no puede usar /sync/push: sus devoluciones van por una ruta propia
+    private static void devolverComoAlumno(BaseDatos bd, ServicioApi api, List<String> avisos) throws Exception
+    {
+        for (Prestamo prestamo : bd.prestamoDao().pendientes())
+        {
+            if (prestamo.eliminado == 1 || prestamo.devolucion == null)
+            {
+                continue;
+            }
+
+            Response<ResponseBody> respuesta =
+                    api.devolverPrestamo(new SolicitudDevolucion(prestamo.idPrestamo)).execute();
+
+            if (respuesta.code() == 401)
+            {
+                throw new SesionVencidaException();
+            }
+            if (respuesta.code() >= 500)
+            {
+                throw new IOException("El servidor respondió " + respuesta.code());
+            }
+
+            if (!respuesta.isSuccessful())
+            {
+                String motivo = ErrorApi.mensaje(respuesta);
+                Log.w(TAG, "Devolución rechazada " + prestamo.idPrestamo + ": " + motivo);
+                avisos.add("devolución: " + motivo);
+            }
+            else if (respuesta.body() != null)
+            {
+                respuesta.body().close();
+            }
+
+            // Aceptada o rechazada de forma definitiva: deja de estar pendiente.
+            // El pull que sigue trae la versión del servidor, que es la que manda.
+            bd.prestamoDao().marcarSincronizado(prestamo.idPrestamo);
+        }
+    }
+
     /* ======================================================================
        Fase 3: recibir lo que cambió en el servidor
        ====================================================================== */
@@ -278,6 +347,12 @@ public class Sincronizador
     {
         String desde = sesion.desdeSync() != null ? sesion.desdeSync() : DESDE_INICIAL;
         RespuestaPull pull = exigirExito(api.pull(desde).execute());
+
+        // El límite de días del préstamo lo manda el servidor
+        if (pull.diasPrestamo != null && pull.diasPrestamo > 0)
+        {
+            sesion.guardarDiasPrestamo(pull.diasPrestamo);
+        }
 
         // Las portadas se bajan ANTES de guardar los libros: así ya existen cuando aparecen en la lista
         bajarPortadas(app, vacio(pull.libros));
@@ -379,7 +454,8 @@ public class Sincronizador
             catch (SesionVencidaException | IOException e)
             {
                 throw e;   // sin sesión o sin red no tiene caso seguir
-            } catch (Exception e)
+            }
+            catch (Exception e)
             {
                 Log.w(TAG, "No se pudo bajar la portada " + libro.portada + ": " + e.getMessage());
             }
@@ -391,11 +467,24 @@ public class Sincronizador
     {
         for (Libro libro : bd.libroDao().todos())
         {
-            File archivo = Archivos.pdf(app, libro.pdf);
-            if (archivo.isFile()
-                    && bd.prestamoDao().contarActivosDeUsuarioYLibro(claveUsuario, libro.isbn) == 0)
+            if (bd.prestamoDao().contarActivosDeUsuarioYLibro(claveUsuario, libro.isbn) > 0)
             {
-                archivo.delete();
+                continue;   // todavía lo tiene prestado
+            }
+
+            File porIsbn = Archivos.pdfDeLibro(app, libro.isbn);
+            if (porIsbn.isFile())
+            {
+                porIsbn.delete();
+            }
+            File antiguo = Archivos.pdf(app, libro.pdf);   // copia con el nombre antiguo (UUID)
+            if (antiguo.isFile())
+            {
+                antiguo.delete();
+            }
+            if (libro.pdfLocal != null)
+            {
+                bd.libroDao().guardarRutaPdf(libro.isbn, null);
             }
         }
     }

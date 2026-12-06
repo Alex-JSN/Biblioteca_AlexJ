@@ -16,6 +16,7 @@ import com.bumptech.glide.Glide;
 import com.example.biblioteca_alexj.R;
 import com.example.biblioteca_alexj.datos.local.entidad.Libro;
 import com.example.biblioteca_alexj.util.Archivos;
+import com.example.biblioteca_alexj.util.Pendiente;
 
 import java.util.Objects;
 
@@ -42,7 +43,8 @@ public class LibroAdaptador extends ListAdapter<Libro, LibroAdaptador.Fila>
                             && Objects.equals(a.edicion, b.edicion)
                             && a.portada.equals(b.portada)
                             && a.pdf.equals(b.pdf)
-                            && a.actualizadoEn.equals(b.actualizadoEn);
+                            && a.actualizadoEn.equals(b.actualizadoEn)
+                            && a.syncPendiente == b.syncPendiente;
                 }
             };
 
@@ -71,6 +73,7 @@ public class LibroAdaptador extends ListAdapter<Libro, LibroAdaptador.Fila>
 
         fila.tvTitulo.setText(libro.titulo);
         fila.tvIsbn.setText("ISBN: " + libro.isbn);
+        Pendiente.marcar(fila.tvIsbn, libro.syncPendiente == 1);
         if (libro.edicion == null)
         {
             fila.tvEdicion.setVisibility(View.GONE);

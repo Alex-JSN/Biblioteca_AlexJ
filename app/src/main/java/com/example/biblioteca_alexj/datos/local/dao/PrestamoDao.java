@@ -11,10 +11,11 @@ import com.example.biblioteca_alexj.datos.local.entidad.Prestamo;
 import java.util.List;
 
 @Dao
-public interface PrestamoDao
-{
+public interface PrestamoDao {
+
     String CONSULTA_DETALLE =
             "SELECT p.IdPrestamo AS idPrestamo, p.Salida AS salida, p.Devolucion AS devolucion, " +
+                    "p.SyncPendiente AS syncPendiente, " +
                     "p.ClaveUsuario AS claveUsuario, u.Nombre || ' ' || u.Paterno AS nombreUsuario, " +
                     "p.ISBN AS isbn, l.Titulo AS titulo " +
                     "FROM prestamos p " +
@@ -58,4 +59,9 @@ public interface PrestamoDao
     // Regla de negocio: un usuario no puede tener el mismo libro dos veces sin devolver
     @Query("SELECT COUNT(*) FROM prestamos WHERE ClaveUsuario = :clave AND ISBN = :isbn AND Devolucion IS NULL AND Eliminado = 0")
     int contarActivosDeUsuarioYLibro(String clave, String isbn);
+
+    // Fecha de salida del préstamo sin devolver de ese usuario y libro (null si no hay)
+    @Query("SELECT Salida FROM prestamos WHERE ClaveUsuario = :clave AND ISBN = :isbn " +
+            "AND Devolucion IS NULL AND Eliminado = 0 ORDER BY Salida DESC LIMIT 1")
+    String salidaActiva(String clave, String isbn);
 }

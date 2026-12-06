@@ -6,17 +6,12 @@ import android.util.Patterns;
 import androidx.lifecycle.LiveData;
 
 import com.example.biblioteca_alexj.datos.local.entidad.Usuario;
-import com.example.biblioteca_alexj.datos.remoto.ClienteApi;
-import com.example.biblioteca_alexj.datos.remoto.ErrorApi;
-import com.example.biblioteca_alexj.datos.remoto.ServicioApi;
-import com.example.biblioteca_alexj.datos.remoto.dto.RespuestaUsuario;
 import com.example.biblioteca_alexj.datos.remoto.dto.SolicitudUsuario;
+import com.example.biblioteca_alexj.util.AlmacenSeguro;
+import com.example.biblioteca_alexj.util.Fechas;
 import com.example.biblioteca_alexj.util.SesionUsuario;
 
-import java.io.IOException;
 import java.util.List;
-
-import retrofit2.Response;
 
 public class UsuarioRepositorio extends RepositorioBase
 {
@@ -35,70 +30,73 @@ public class UsuarioRepositorio extends RepositorioBase
         return bd.usuarioDao().observar(claveUsuario);
     }
 
-    // Los usuarios se guardan SIEMPRE en el servidor, porque llevan contraseña
+    // Se guarda en el teléfono y queda pendiente; el servidor lo recibe en la próxima sincronización
     public void guardar(boolean esNuevo, SolicitudUsuario datos, Resultado resultado)
     {
         ejecutar(resultado, () -> {
             validar(esNuevo, datos);
 
-            Response<RespuestaUsuario> respuesta;
-            try
+            String claveActual = new SesionUsuario(contexto).claveUsuario();
+            if (!esNuevo && datos.claveUsuario.equals(claveActual))
             {
-                ServicioApi api = ClienteApi.servicio(contexto);
-                respuesta = esNuevo
-                        ? api.crearUsuario(datos).execute()
-                        : api.editarUsuario(datos.claveUsuario, datos).execute();
+                exigir("administrador".equals(datos.tipoUsuario),
+                        "No puedes quitarte a ti mismo el rol de administrador.");
             }
-            catch (IOException e)
+
+            Usuario existente = bd.usuarioDao().obtener(datos.claveUsuario);
+            if (esNuevo)
             {
-                throw new ReglaException("Necesitas conexión a internet para guardar usuarios.");
+                // Una clave de un usuario eliminado se puede reutilizar (se reactiva)
+                exigir(existente == null || existente.eliminado == 1, "Ya existe un usuario con esa clave.");
             }
-            copiarALocal(usuarioDe(respuesta));
+            else
+            {
+                exigir(existente != null && existente.eliminado == 0, "El usuario no existe.");
+            }
+            exigir(bd.usuarioDao().contarCorreoDeOtro(datos.correo, datos.claveUsuario) == 0,
+                    "Ya existe otro usuario con ese correo.");
+
+            Usuario usuario = (existente != null) ? existente : new Usuario();
+            usuario.claveUsuario = datos.claveUsuario;
+            usuario.nombre = datos.nombre;
+            usuario.paterno = datos.paterno;
+            usuario.materno = datos.materno;
+            usuario.telefono = datos.telefono;
+            usuario.correo = datos.correo;
+            usuario.tipoUsuario = datos.tipoUsuario;
+            usuario.calle = datos.calle;
+            usuario.colonia = datos.colonia;
+            usuario.ciudad = datos.ciudad;
+            usuario.numeroExterior = datos.numeroExterior;
+            usuario.eliminado = 0;
+            usuario.actualizadoEn = Fechas.ahoraUtc();
+            usuario.syncPendiente = 1;
+
+            // Si se escribió una contraseña, se guarda CIFRADA hasta que el servidor la reciba.
+            // Si no, se conserva la que ya estaba pendiente (por ejemplo, de un usuario aún sin enviar).
+            if (datos.contrasena != null)
+            {
+                usuario.contrasenaPendiente = AlmacenSeguro.cifrar(datos.contrasena);
+            }
+
+            bd.usuarioDao().guardar(usuario);
         });
     }
 
     public void eliminar(String claveUsuario, Resultado resultado)
     {
         ejecutar(resultado, () -> {
-            Response<RespuestaUsuario> respuesta;
-            try
-            {
-                respuesta = ClienteApi.servicio(contexto).eliminarUsuario(claveUsuario).execute();
-            }
-            catch (IOException e)
-            {
-                throw new ReglaException("Necesitas conexión a internet para eliminar usuarios.");
-            }
-            copiarALocal(usuarioDe(respuesta));   // llega con Eliminado = 1 y sale de la lista
+            exigir(!claveUsuario.equals(new SesionUsuario(contexto).claveUsuario()),
+                    "No puedes eliminar tu propia cuenta.");
+            exigir(bd.usuarioDao().contarPrestamosActivos(claveUsuario) == 0,
+                    "No se puede eliminar: el usuario tiene libros sin devolver.");
+
+            bd.usuarioDao().eliminar(claveUsuario, Fechas.ahoraUtc());
         });
     }
 
-    // El servidor ya guardó: se copia el resultado a la base local para que la lista se actualice
-    private void copiarALocal(Usuario usuario)
-    {
-        usuario.syncPendiente = 0;
-        bd.usuarioDao().guardar(usuario);
-    }
-
-    private Usuario usuarioDe(Response<RespuestaUsuario> respuesta) throws ReglaException
-    {
-        if (respuesta.code() == 401)
-        {
-            new SesionUsuario(contexto).invalidarToken();
-            throw new ReglaException(
-                    "Tu sesión en el servidor venció. Cierra sesión e inicia de nuevo con internet.");
-        }
-        if (!respuesta.isSuccessful())
-        {
-            throw new ReglaException(ErrorApi.mensaje(respuesta));
-        }
-        exigir(respuesta.body() != null && respuesta.body().usuario != null,
-                "Respuesta inesperada del servidor.");
-        return respuesta.body().usuario;
-    }
-
-    // Las mismas reglas que aplica el servidor, para avisar antes de gastar datos.
-    // El servidor las vuelve a comprobar: lo importante es lo que dice él.
+    // Las mismas reglas que aplica el servidor, para avisar de inmediato.
+    // El servidor las vuelve a comprobar al recibir el usuario.
     private void validar(boolean esNuevo, SolicitudUsuario d) throws ReglaException
     {
         d.claveUsuario = limpiar(d.claveUsuario);
@@ -117,7 +115,8 @@ public class UsuarioRepositorio extends RepositorioBase
             exigir(d.claveUsuario.matches("[A-Za-z0-9._-]{1,13}"),
                     "La clave solo puede tener letras, números, punto, guion y guion bajo (máximo 13 caracteres).");
         }
-        exigir(!d.nombre.isEmpty() && d.nombre.length() <= 50, "El nombre es obligatorio (máximo 50 caracteres).");
+        exigir(!d.nombre.isEmpty() && d.nombre.length() <= 50,
+                "El nombre es obligatorio (máximo 50 caracteres).");
         exigir(!d.paterno.isEmpty() && d.paterno.length() <= 50,
                 "El apellido paterno es obligatorio (máximo 50 caracteres).");
         exigir(d.materno == null || d.materno.length() <= 50,

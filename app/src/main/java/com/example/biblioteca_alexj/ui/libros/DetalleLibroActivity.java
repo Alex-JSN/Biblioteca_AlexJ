@@ -57,7 +57,7 @@ public class DetalleLibroActivity extends AppCompatActivity
             tvIsbn.setText("ISBN: " + libro.isbn);
             tvEdicion.setText(libro.edicion == null
                     ? "Edición: no indicada" : "Edición: " + libro.edicion);
-            tvPdf.setText("PDF: " + libro.pdf);
+            tvPdf.setText("PDF: " + Archivos.nombrePdfLocal(libro.isbn));
 
             Glide.with(this)
                     .load(Archivos.portada(this, libro.portada))

@@ -7,6 +7,7 @@ import com.example.biblioteca_alexj.datos.remoto.dto.RespuestaPush;
 import com.example.biblioteca_alexj.datos.remoto.dto.SolicitudLogin;
 
 import com.example.biblioteca_alexj.datos.remoto.dto.RespuestaUsuario;
+import com.example.biblioteca_alexj.datos.remoto.dto.SolicitudDevolucion;
 import com.example.biblioteca_alexj.datos.remoto.dto.SolicitudUsuario;
 
 import okhttp3.MultipartBody;
@@ -59,4 +60,8 @@ public interface ServicioApi
 
     @POST("usuarios/{clave}/eliminar")
     Call<RespuestaUsuario> eliminarUsuario(@Path("clave") String clave);
+
+    // El alumno devuelve sus propios libros por esta ruta (no puede usar sync/push)
+    @POST("prestamos/devolver")
+    Call<ResponseBody> devolverPrestamo(@Body SolicitudDevolucion cuerpo);
 }

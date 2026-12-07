@@ -18,7 +18,6 @@
         android:orientation="horizontal"
         android:padding="12dp">
 
-        <!-- Icono dentro de un círculo -->
         <com.google.android.material.card.MaterialCardView
             android:layout_width="44dp"
             android:layout_height="44dp"
@@ -33,6 +32,7 @@
                 android:importantForAccessibility="no"
                 android:src="@drawable/ic_editoriales"
                 app:tint="?attr/colorPrimary" />
+
         </com.google.android.material.card.MaterialCardView>
 
         <TextView
@@ -78,5 +78,7 @@
             app:iconPadding="0dp"
             app:iconSize="24dp"
             app:iconTint="?attr/colorError" />
+
     </LinearLayout>
+
 </com.google.android.material.card.MaterialCardView>

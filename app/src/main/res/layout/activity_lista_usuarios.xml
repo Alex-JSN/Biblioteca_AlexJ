@@ -28,6 +28,7 @@
             android:layout_marginTop="2dp"
             android:text="Administra las cuentas de la biblioteca"
             android:textColor="?android:attr/textColorSecondary" />
+
     </LinearLayout>
 
     <com.google.android.material.textfield.TextInputLayout
@@ -48,6 +49,7 @@
             android:imeOptions="actionSearch"
             android:inputType="text"
             android:maxLines="1" />
+
     </com.google.android.material.textfield.TextInputLayout>
 
     <FrameLayout
@@ -84,5 +86,7 @@
             android:layout_margin="16dp"
             android:text="Nuevo usuario"
             app:icon="@drawable/ic_agregar" />
+
     </FrameLayout>
+
 </LinearLayout>

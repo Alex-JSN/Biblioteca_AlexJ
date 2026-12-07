@@ -17,7 +17,6 @@
         android:orientation="vertical"
         android:padding="16dp">
 
-        <!-- Encabezado: icono + nombre + clave y rol -->
         <LinearLayout
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
@@ -38,6 +37,7 @@
                     android:importantForAccessibility="no"
                     android:src="@drawable/ic_usuarios"
                     app:tint="?attr/colorPrimary" />
+
             </com.google.android.material.card.MaterialCardView>
 
             <LinearLayout
@@ -60,10 +60,11 @@
                     android:layout_height="wrap_content"
                     android:layout_marginTop="2dp"
                     android:textColor="?attr/colorPrimary" />
+
             </LinearLayout>
+
         </LinearLayout>
 
-        <!-- Correo -->
         <LinearLayout
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
@@ -85,9 +86,9 @@
                 android:layout_marginStart="8dp"
                 android:layout_weight="1"
                 android:textColor="?android:attr/textColorSecondary" />
+
         </LinearLayout>
 
-        <!-- Teléfono (el adaptador lo oculta si no hay) -->
         <LinearLayout
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
@@ -109,9 +110,9 @@
                 android:layout_marginStart="8dp"
                 android:layout_weight="1"
                 android:textColor="?android:attr/textColorSecondary" />
+
         </LinearLayout>
 
-        <!-- Acciones -->
         <LinearLayout
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
@@ -153,6 +154,9 @@
                 app:iconPadding="0dp"
                 app:iconSize="24dp"
                 app:iconTint="?attr/colorError" />
+
         </LinearLayout>
+
     </LinearLayout>
+
 </com.google.android.material.card.MaterialCardView>

@@ -7,7 +7,6 @@
     android:orientation="vertical"
     android:focusableInTouchMode="true">
 
-    <!-- Encabezado -->
     <LinearLayout
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
@@ -36,10 +35,8 @@
 
     </LinearLayout>
 
-    <!-- Buscador reutilizable -->
     <include layout="@layout/componente_busqueda" />
 
-    <!-- Contenido principal -->
     <FrameLayout
         android:layout_width="match_parent"
         android:layout_height="0dp"
@@ -55,7 +52,6 @@
             android:paddingBottom="88dp"
             android:scrollbars="vertical" />
 
-        <!-- Mensaje sin resultados -->
         <TextView
             android:id="@+id/tvVacio"
             android:layout_width="wrap_content"
@@ -71,7 +67,6 @@
             app:drawableTopCompat="@drawable/ic_libros"
             app:drawableTint="?android:attr/textColorSecondary" />
 
-        <!-- Botón para registrar libros -->
         <com.google.android.material.floatingactionbutton.ExtendedFloatingActionButton
             android:id="@+id/fabNuevo"
             android:layout_width="wrap_content"

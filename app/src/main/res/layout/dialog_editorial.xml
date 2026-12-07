@@ -27,5 +27,7 @@
             android:inputType="textCapWords"
             android:maxLength="100"
             android:maxLines="1" />
+
     </com.google.android.material.textfield.TextInputLayout>
+
 </FrameLayout>

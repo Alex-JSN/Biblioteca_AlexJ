@@ -1,4 +1,3 @@
-
 <ScrollView
     xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:app="http://schemas.android.com/apk/res-auto"
@@ -13,10 +12,6 @@
         android:orientation="vertical"
         android:padding="16dp">
 
-        <!-- ======================================== -->
-        <!-- MENSAJE DE BIENVENIDA                    -->
-        <!-- ======================================== -->
-
         <TextView
             android:id="@+id/tvBienvenida"
             android:layout_width="match_parent"
@@ -24,10 +19,6 @@
             android:layout_margin="8dp"
             android:textSize="24sp"
             android:textStyle="bold" />
-
-        <!-- ======================================== -->
-        <!-- INFORMACIÓN DEL ALUMNO                   -->
-        <!-- ======================================== -->
 
         <com.google.android.material.card.MaterialCardView
             android:layout_width="match_parent"
@@ -94,17 +85,11 @@
 
         </com.google.android.material.card.MaterialCardView>
 
-        <!-- ======================================== -->
-        <!-- MENÚ PRINCIPAL: 2 COLUMNAS Y 3 FILAS     -->
-        <!-- ======================================== -->
-
         <GridLayout
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:columnCount="2"
             android:rowCount="3">
-
-            <!-- MIS LIBROS -->
 
             <com.google.android.material.card.MaterialCardView
                 android:id="@+id/btnMisLibros"
@@ -151,8 +136,6 @@
 
             </com.google.android.material.card.MaterialCardView>
 
-            <!-- MIS PRÉSTAMOS -->
-
             <com.google.android.material.card.MaterialCardView
                 android:id="@+id/btnMisPrestamos"
                 style="@style/TarjetaMenu"
@@ -198,8 +181,6 @@
 
             </com.google.android.material.card.MaterialCardView>
 
-            <!-- CATÁLOGO DE LIBROS -->
-
             <com.google.android.material.card.MaterialCardView
                 android:id="@+id/btnCatalogo"
                 style="@style/TarjetaMenu"
@@ -237,8 +218,6 @@
 
             </com.google.android.material.card.MaterialCardView>
 
-            <!-- SINCRONIZAR -->
-
             <com.google.android.material.card.MaterialCardView
                 android:id="@+id/btnSincronizar"
                 style="@style/TarjetaMenu"
@@ -274,8 +253,6 @@
 
             </com.google.android.material.card.MaterialCardView>
 
-            <!-- CERRAR SESIÓN -->
-
             <com.google.android.material.card.MaterialCardView
                 android:id="@+id/btnCerrarSesion"
                 style="@style/TarjetaMenu"
@@ -310,8 +287,6 @@
                 </LinearLayout>
 
             </com.google.android.material.card.MaterialCardView>
-
-            <!-- BORRAR DATOS DEL TELÉFONO -->
 
             <com.google.android.material.card.MaterialCardView
                 android:id="@+id/btnBorrarDatos"
@@ -349,10 +324,6 @@
             </com.google.android.material.card.MaterialCardView>
 
         </GridLayout>
-
-        <!-- ======================================== -->
-        <!-- ESTADO DE SINCRONIZACIÓN                 -->
-        <!-- ======================================== -->
 
         <TextView
             android:id="@+id/tvSync"

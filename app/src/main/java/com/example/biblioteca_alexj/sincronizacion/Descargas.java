@@ -18,10 +18,6 @@ import java.io.InputStream;
 import okhttp3.ResponseBody;
 import retrofit2.Response;
 
-// Baja portadas y PDF del servidor.
-//  - IOException: no hay conexión o se cortó la descarga (conviene reintentar)
-//  - SesionVencidaException: hay que volver a iniciar sesión
-//  - ArchivoException: el servidor negó el archivo o llegó algo inválido
 public class Descargas
 {
     public static void portada(Context contexto, String nombre) throws Exception
@@ -29,7 +25,6 @@ public class Descargas
         descargar(contexto, false, nombre, Archivos.portada(contexto, nombre));
     }
 
-    // En el servidor el PDF se llama nombreServidor (UUID.pdf); en el teléfono se guarda como ISBN.pdf
     public static void pdf(Context contexto, String nombreServidor, String isbn) throws Exception
     {
         descargar(contexto, true, nombreServidor, Archivos.pdfDeLibro(contexto, isbn));
@@ -39,7 +34,7 @@ public class Descargas
     {
         if (destino.isFile())
         {
-            return;   // ya está en el teléfono
+            return;
         }
 
         ServicioApi api = ClienteApi.servicio(contexto);
@@ -56,10 +51,9 @@ public class Descargas
         }
         if (!respuesta.isSuccessful() || respuesta.body() == null)
         {
-            throw new ArchivoException(ErrorApi.mensaje(respuesta));   // p. ej. "Solo puedes leer este libro mientras..."
+            throw new ArchivoException(ErrorApi.mensaje(respuesta));
         }
 
-        // Se descarga a un archivo temporal y solo al final se renombra: nunca queda un archivo a medias
         File temporal = new File(destino.getParentFile(), destino.getName() + ".tmp");
         try (ResponseBody cuerpo = respuesta.body();
              InputStream entrada = cuerpo.byteStream();
@@ -90,7 +84,6 @@ public class Descargas
         }
     }
 
-    // No se confía en el servidor ni en la red: se comprueba el contenido
     private static boolean esContenidoValido(File archivo, boolean esPdf)
     {
         if (archivo.length() == 0)

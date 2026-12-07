@@ -21,6 +21,11 @@ public interface EditorialDao
     @Query("SELECT * FROM editoriales WHERE Eliminado = 0 ORDER BY Editorial")
     LiveData<List<Editorial>> listar();
 
+    @Query("SELECT * FROM editoriales WHERE Eliminado = 0 " +
+            "AND Editorial LIKE '%' || :texto || '%' " +
+            "ORDER BY Editorial")
+    LiveData<List<Editorial>> buscar(String texto);
+
     @Query("SELECT * FROM editoriales WHERE IdEditorial = :id")
     Editorial obtener(String id);
 
@@ -33,7 +38,6 @@ public interface EditorialDao
     @Query("UPDATE editoriales SET SyncPendiente = 0 WHERE IdEditorial = :id")
     void marcarSincronizada(String id);
 
-    // Regla de negocio: no eliminar una editorial con libros activos
     @Query("SELECT COUNT(*) FROM libros WHERE IdEditorial = :id AND Eliminado = 0")
     int contarLibrosActivos(String id);
 }

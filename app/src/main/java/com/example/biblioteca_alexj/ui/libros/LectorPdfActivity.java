@@ -56,12 +56,13 @@ public class LectorPdfActivity extends AppCompatActivity
         rv.setLayoutManager(new LinearLayoutManager(this));
         rv.addOnScrollListener(new RecyclerView.OnScrollListener() {
             @Override
-            public void onScrolled(@NonNull RecyclerView recycler, int dx, int dy) {
+            public void onScrolled(@NonNull RecyclerView recycler, int dx, int dy)
+            {
                 actualizarPagina();
             }
         });
 
-        repositorio = new LibroRepositorio(this);   // atributo de la clase (sin declarar de nuevo)
+        repositorio = new LibroRepositorio(this);
         repositorio.observar(isbn).observe(this, libro -> {
             if (libro != null)
             {
@@ -69,7 +70,6 @@ public class LectorPdfActivity extends AppCompatActivity
             }
         });
 
-        // Primero se comprueba el permiso; solo entonces se prepara y se abre el archivo
         repositorio.autorizarLectura(sesion.claveUsuario(), sesion.esAdministrador(), isbn,
                 (nombrePdf, error) -> {
                     if (isDestroyed())
@@ -87,7 +87,6 @@ public class LectorPdfActivity extends AppCompatActivity
                 });
     }
 
-    // Deja ISBN.pdf en el teléfono (lo descarga si hace falta) y lo abre
     private void abrir()
     {
         if (!Archivos.pdfDeLibro(this, isbn).isFile())
@@ -115,14 +114,13 @@ public class LectorPdfActivity extends AppCompatActivity
     {
         int ancho = getResources().getDisplayMetrics().widthPixels;
 
-        // Abrir el PDF lee el archivo: se hace en segundo plano
         BaseDatos.EJECUTOR.execute(() -> {
             ParcelFileDescriptor descriptor = null;
             PdfRenderer renderer = null;
             try
             {
                 descriptor = ParcelFileDescriptor.open(archivo, ParcelFileDescriptor.MODE_READ_ONLY);
-                renderer = new PdfRenderer(descriptor);   // falla con PDF protegidos con contraseña
+                renderer = new PdfRenderer(descriptor);
             }
             catch (Exception e)
             {
@@ -179,7 +177,7 @@ public class LectorPdfActivity extends AppCompatActivity
             }
             catch (IOException ignorado)
             {
-                // no hay nada más que hacer
+                String err = ignorado.getMessage();
             }
         }
     }

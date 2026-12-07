@@ -48,10 +48,8 @@ public abstract class BaseDatos extends RoomDatabase
 
     public abstract ResumenDao resumenDao();
 
-    // Room no permite escribir en el hilo principal: todo guardar/eliminar va aquí
     public static final ExecutorService EJECUTOR = Executors.newFixedThreadPool(4);
 
-    // De la versión 1 a la 2: se agrega la columna de la contraseña pendiente
     private static final Migration MIGRACION_1_2 = new Migration(1, 2)
     {
         @Override

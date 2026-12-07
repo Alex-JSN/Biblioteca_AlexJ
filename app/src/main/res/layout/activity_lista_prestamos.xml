@@ -1,41 +1,110 @@
-<?xml version="1.0" encoding="utf-8"?>
-<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+
+<LinearLayout
+    xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:app="http://schemas.android.com/apk/res-auto"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
     android:fitsSystemWindows="true"
-    android:orientation="vertical">
+    android:orientation="vertical"
+    android:focusableInTouchMode="true">
 
-    <!-- tvTitulo: tu Java le pone el texto (por rol) -->
-    <TextView
-        android:id="@+id/tvTitulo"
+    <!-- Encabezado -->
+    <LinearLayout
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
+        android:gravity="center_vertical"
+        android:orientation="horizontal"
         android:paddingStart="24dp"
         android:paddingTop="16dp"
-        android:paddingEnd="24dp"
-        android:paddingBottom="8dp"
-        android:textSize="28sp"
-        android:textStyle="bold" />
+        android:paddingEnd="16dp"
+        android:paddingBottom="12dp">
 
-    <!-- Filtro -->
-    <com.google.android.material.card.MaterialCardView
+        <LinearLayout
+            android:layout_width="0dp"
+            android:layout_height="wrap_content"
+            android:layout_weight="1"
+            android:orientation="vertical">
+
+            <TextView
+                android:id="@+id/tvTitulo"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:text="Préstamos"
+                android:textColor="?attr/colorOnSurface"
+                android:textSize="28sp"
+                android:textStyle="bold" />
+
+            <TextView
+                android:id="@+id/tvSubtitulo"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="4dp"
+                android:text="Administra los préstamos de la biblioteca"
+                android:textColor="?attr/colorOnSurfaceVariant"
+                android:textSize="13sp" />
+
+        </LinearLayout>
+
+        <com.google.android.material.card.MaterialCardView
+            android:id="@+id/btnEstadisticas"
+            android:layout_width="52dp"
+            android:layout_height="52dp"
+            android:layout_marginStart="12dp"
+            android:clickable="true"
+            android:focusable="true"
+            android:contentDescription="Abrir estadísticas"
+            android:visibility="gone"
+            app:cardBackgroundColor="?attr/colorPrimaryContainer"
+            app:cardCornerRadius="16dp"
+            app:cardElevation="0dp"
+            app:strokeWidth="0dp">
+
+            <ImageView
+                android:layout_width="26dp"
+                android:layout_height="26dp"
+                android:layout_gravity="center"
+                android:importantForAccessibility="no"
+                app:srcCompat="@drawable/ic_estadisticas"
+                app:tint="?attr/colorOnPrimaryContainer" />
+
+        </com.google.android.material.card.MaterialCardView>
+
+    </LinearLayout>
+
+    <!-- Buscador reutilizable -->
+    <include layout="@layout/componente_busqueda" />
+
+    <!-- Filtro de estados -->
+    <com.google.android.material.textfield.TextInputLayout
+        android:id="@+id/tilEstado"
+        style="@style/Widget.MaterialComponents.TextInputLayout.OutlinedBox.ExposedDropdownMenu"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
         android:layout_marginStart="16dp"
-        android:layout_marginTop="4dp"
+        android:layout_marginTop="10dp"
         android:layout_marginEnd="16dp"
-        android:layout_marginBottom="6dp"
-        app:cardCornerRadius="16dp"
-        app:cardElevation="2dp">
+        android:hint="Estado del préstamo"
+        app:endIconMode="dropdown_menu">
 
-        <com.google.android.material.checkbox.MaterialCheckBox
-            android:id="@+id/cbPendientes"
+        <com.google.android.material.textfield.MaterialAutoCompleteTextView
+            android:id="@+id/actvEstado"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:paddingStart="8dp"
-            android:text="Solo sin devolver" />
-    </com.google.android.material.card.MaterialCardView>
+            android:inputType="none" />
+
+    </com.google.android.material.textfield.TextInputLayout>
+
+    <!-- Contador de resultados -->
+    <TextView
+        android:id="@+id/tvResultados"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:paddingStart="20dp"
+        android:paddingTop="10dp"
+        android:paddingEnd="20dp"
+        android:paddingBottom="6dp"
+        android:textColor="?attr/colorOnSurfaceVariant"
+        android:textSize="13sp" />
 
     <FrameLayout
         android:layout_width="match_parent"
@@ -47,7 +116,8 @@
             android:layout_width="match_parent"
             android:layout_height="match_parent"
             android:clipToPadding="false"
-            android:paddingBottom="88dp" />
+            android:paddingBottom="88dp"
+            android:scrollbars="vertical" />
 
         <TextView
             android:id="@+id/tvVacio"
@@ -56,13 +126,13 @@
             android:layout_gravity="center"
             android:drawablePadding="12dp"
             android:gravity="center"
-            android:text="No hay préstamos"
-            android:textColor="?android:attr/textColorSecondary"
+            android:padding="24dp"
+            android:text="No se encontraron préstamos"
+            android:textColor="?attr/colorOnSurfaceVariant"
             android:visibility="gone"
-            app:drawableTint="?android:attr/textColorSecondary"
-            app:drawableTopCompat="@drawable/ic_prestamos" />
+            app:drawableTopCompat="@drawable/ic_prestamos"
+            app:drawableTint="?attr/colorOnSurfaceVariant" />
 
-        <!-- Empieza oculto: tu Java lo muestra solo al administrador -->
         <com.google.android.material.floatingactionbutton.ExtendedFloatingActionButton
             android:id="@+id/fabNuevo"
             android:layout_width="wrap_content"
@@ -72,5 +142,7 @@
             android:text="Nuevo préstamo"
             android:visibility="gone"
             app:icon="@drawable/ic_agregar" />
+
     </FrameLayout>
+
 </LinearLayout>

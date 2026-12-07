@@ -22,22 +22,39 @@ public class AutorRepositorio extends RepositorioBase
         return bd.autorDao().listar();
     }
 
-    // id = null crea un autor nuevo; con id edita el existente
-    public void guardar(String id, String nombre, String paterno, String materno, Resultado resultado)
+    public LiveData<List<Autor>> buscar(String texto)
+    {
+        String consulta = limpiar(texto);
+
+        return consulta.isEmpty()
+                ? listar()
+                : bd.autorDao().buscar(consulta);
+    }
+
+    public void guardar(
+            String id,
+            String nombre,
+            String paterno,
+            String materno,
+            Resultado resultado)
     {
         ejecutar(resultado, () -> {
+
             String nombreLimpio = limpiar(nombre);
             String paternoLimpio = limpiar(paterno);
             String maternoLimpio = limpiar(materno);
 
             exigir(!nombreLimpio.isEmpty() && nombreLimpio.length() <= 50,
                     "El nombre es obligatorio (máximo 50 caracteres).");
+
             exigir(!paternoLimpio.isEmpty() && paternoLimpio.length() <= 50,
                     "El apellido paterno es obligatorio (máximo 50 caracteres).");
+
             exigir(maternoLimpio.length() <= 50,
                     "El apellido materno no puede pasar de 50 caracteres.");
 
             Autor autor;
+
             if (id == null)
             {
                 autor = new Autor();
@@ -51,10 +68,15 @@ public class AutorRepositorio extends RepositorioBase
 
             autor.nombre = nombreLimpio;
             autor.paterno = paternoLimpio;
-            autor.materno = maternoLimpio.isEmpty() ? null : maternoLimpio;
+
+            autor.materno = maternoLimpio.isEmpty()
+                    ? null
+                    : maternoLimpio;
+
             autor.actualizadoEn = Fechas.ahoraUtc();
             autor.eliminado = 0;
             autor.syncPendiente = 1;
+
             bd.autorDao().guardar(autor);
         });
     }
@@ -62,8 +84,10 @@ public class AutorRepositorio extends RepositorioBase
     public void eliminar(String id, Resultado resultado)
     {
         ejecutar(resultado, () -> {
+
             exigir(bd.autorDao().contarLibrosActivos(id) == 0,
                     "No se puede eliminar: el autor tiene libros activos.");
+
             bd.autorDao().eliminar(id, Fechas.ahoraUtc());
         });
     }

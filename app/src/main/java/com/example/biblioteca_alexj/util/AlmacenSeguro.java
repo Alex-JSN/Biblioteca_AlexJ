@@ -12,7 +12,6 @@ import javax.crypto.KeyGenerator;
 import javax.crypto.SecretKey;
 import javax.crypto.spec.GCMParameterSpec;
 
-// Cifra textos cortos (el token) con una clave guardada dentro del Android Keystore
 public class AlmacenSeguro
 {
     private static final String PROVEEDOR = "AndroidKeyStore";
@@ -49,7 +48,6 @@ public class AlmacenSeguro
                 + Base64.encodeToString(cifrado, Base64.NO_WRAP);
     }
 
-    // Devuelve null si no se puede descifrar (por ejemplo, si el texto fue alterado)
     public static String descifrar(String guardado)
     {
         try

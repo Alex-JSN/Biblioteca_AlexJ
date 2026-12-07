@@ -44,20 +44,18 @@ public class Sincronizador
 {
     private static final String TAG = "Sync";
     private static final String DESDE_INICIAL = "1970-01-01 00:00:01";
-    private static final int MAX_POR_TABLA = 500;   // el servidor acepta hasta 500 por tabla y envío
+    private static final int MAX_POR_TABLA = 500;
     private static final String MENSAJE_SESION_VENCIDA =
             "Tu sesión en el servidor venció. Cierra sesión e inicia de nuevo con internet para seguir sincronizando.";
 
-    // Evita que dos sincronizaciones corran a la vez
     private static final ReentrantLock CERROJO = new ReentrantLock();
 
     public static class ResultadoSync
     {
-        public boolean reintentar;   // true si conviene volver a intentarlo más tarde
+        public boolean reintentar;
         public String mensaje;
     }
 
-    // El servidor explicó por qué rechaza la petición (400, 403, 413...): reintentar igual no sirve
     private static class ErrorServidor extends Exception
     {
         ErrorServidor(String mensaje)
@@ -66,7 +64,6 @@ public class Sincronizador
         }
     }
 
-    // Se ejecuta SIEMPRE en segundo plano
     public static ResultadoSync ejecutar(Context contexto)
     {
         ResultadoSync resultado = new ResultadoSync();
@@ -99,14 +96,14 @@ public class Sincronizador
 
             if (admin)
             {
-                subirArchivos(app, bd, api, sesion, avisos);   // 1) archivos primero
-                enviarCambios(bd, api, avisos);                // 2) luego los datos
+                subirArchivos(app, bd, api, sesion, avisos);
+                enviarCambios(bd, api, avisos);
             }
             else
             {
-                devolverComoAlumno(bd, api, avisos);           // el alumno solo envía devoluciones
+                devolverComoAlumno(bd, api, avisos);
             }
-            recibirCambios(app, bd, api, sesion);              // 3) y se recibe lo nuevo
+            recibirCambios(app, bd, api, sesion);
 
             if (!admin)
             {
@@ -147,10 +144,6 @@ public class Sincronizador
         return resultado;
     }
 
-    /* ======================================================================
-       Fase 1: subir los archivos que se crearon en este teléfono
-       ====================================================================== */
-
     private static void subirArchivos(Context app, BaseDatos bd, ServicioApi api, SesionUsuario sesion, List<String> avisos) throws Exception
     {
         for (Libro libro : bd.libroDao().pendientes())
@@ -166,7 +159,6 @@ public class Sincronizador
         }
     }
 
-    // El PDF se guarda en el teléfono como ISBN.pdf, pero en el servidor se llama como libro.pdf (UUID)
     private static File archivoPdfParaSubir(Context app, Libro libro)
     {
         File porIsbn = Archivos.pdfDeLibro(app, libro.isbn);
@@ -174,7 +166,7 @@ public class Sincronizador
         {
             return porIsbn;
         }
-        return Archivos.pdf(app, libro.pdf);   // copia con el nombre antiguo, si todavía existe
+        return Archivos.pdf(app, libro.pdf);
     }
 
     private static void subirSiHaceFalta(Context app, ServicioApi api, SesionUsuario sesion, boolean esPdf, String nombre, File archivo, List<String> avisos) throws Exception
@@ -185,7 +177,7 @@ public class Sincronizador
         }
         if (!archivo.isFile())
         {
-            return;   // no está en este teléfono: ya vino del servidor, no hay nada que subir
+            return;
         }
 
         RequestBody parteNombre = RequestBody.create(nombre, MediaType.parse("text/plain; charset=utf-8"));
@@ -207,7 +199,7 @@ public class Sincronizador
         }
         if (respuesta.isSuccessful())
         {
-            sesion.marcarArchivoSubido(nombre);   // 200 o 201: ya está en el servidor
+            sesion.marcarArchivoSubido(nombre);
             if (respuesta.body() != null)
             {
                 respuesta.body().close();
@@ -215,16 +207,11 @@ public class Sincronizador
         }
         else
         {
-            // Un archivo inválido no debe frenar todo lo demás: se avisa y se sigue
             String motivo = ErrorApi.mensaje(respuesta);
             Log.w(TAG, "No se pudo subir " + nombre + ": " + motivo);
             avisos.add((esPdf ? "PDF" : "portada") + ": " + motivo);
         }
     }
-
-    /* ======================================================================
-       Fase 2: enviar los cambios hechos en este teléfono
-       ====================================================================== */
 
     private static void enviarCambios(BaseDatos bd, ServicioApi api, List<String> avisos) throws Exception
     {
@@ -235,7 +222,6 @@ public class Sincronizador
         cuerpo.librosAutores = primeros(bd.libroAutorDao().pendientes());
         cuerpo.prestamos = primeros(bd.prestamoDao().pendientes());
 
-        // Los usuarios llevan su contraseña inicial (descifrada solo para enviarla por HTTPS)
         for (Usuario usuario : primeros(bd.usuarioDao().pendientes()))
         {
             String contrasena = usuario.contrasenaPendiente == null
@@ -252,7 +238,6 @@ public class Sincronizador
 
         RespuestaPush respuesta = exigirExito(api.push(cuerpo).execute());
 
-        // Lo que el servidor aceptó deja de estar pendiente
         for (String id : aceptados(respuesta, "editoriales"))
         {
             bd.editorialDao().marcarSincronizada(id);
@@ -263,7 +248,7 @@ public class Sincronizador
         }
         for (String id : aceptados(respuesta, "usuarios"))
         {
-            bd.usuarioDao().marcarSincronizado(id);   // también borra la contraseña pendiente
+            bd.usuarioDao().marcarSincronizado(id);
         }
         for (String id : aceptados(respuesta, "libros"))
         {
@@ -271,8 +256,9 @@ public class Sincronizador
         }
         for (String id : aceptados(respuesta, "libros_autores"))
         {
-            int corte = id.indexOf('|');           // el servidor lo identifica como "ISBN|IdAutor"
-            if (corte > 0) {
+            int corte = id.indexOf('|');
+            if (corte > 0)
+            {
                 bd.libroAutorDao().marcarSincronizado(id.substring(0, corte), id.substring(corte + 1));
             }
         }
@@ -281,7 +267,6 @@ public class Sincronizador
             bd.prestamoDao().marcarSincronizado(id);
         }
 
-        // Lo rechazado SIGUE pendiente: se reintenta en la próxima sincronización
         if (respuesta.rechazados != null && !respuesta.rechazados.isEmpty())
         {
             for (int i = 0; i < respuesta.rechazados.size(); i++)
@@ -300,7 +285,6 @@ public class Sincronizador
         }
     }
 
-    // El alumno no puede usar /sync/push: sus devoluciones van por una ruta propia
     private static void devolverComoAlumno(BaseDatos bd, ServicioApi api, List<String> avisos) throws Exception
     {
         for (Prestamo prestamo : bd.prestamoDao().pendientes())
@@ -333,42 +317,29 @@ public class Sincronizador
                 respuesta.body().close();
             }
 
-            // Aceptada o rechazada de forma definitiva: deja de estar pendiente.
-            // El pull que sigue trae la versión del servidor, que es la que manda.
             bd.prestamoDao().marcarSincronizado(prestamo.idPrestamo);
         }
     }
-
-    /* ======================================================================
-       Fase 3: recibir lo que cambió en el servidor
-       ====================================================================== */
 
     private static void recibirCambios(Context app, BaseDatos bd, ServicioApi api, SesionUsuario sesion) throws Exception
     {
         String desde = sesion.desdeSync() != null ? sesion.desdeSync() : DESDE_INICIAL;
         RespuestaPull pull = exigirExito(api.pull(desde).execute());
 
-        // El límite de días del préstamo lo manda el servidor
         if (pull.diasPrestamo != null && pull.diasPrestamo > 0)
         {
             sesion.guardarDiasPrestamo(pull.diasPrestamo);
         }
 
-        // Las portadas se bajan ANTES de guardar los libros: así ya existen cuando aparecen en la lista
         bajarPortadas(app, vacio(pull.libros));
 
-        // Todo se guarda en una sola transacción: o entra completo o no entra nada
         bd.runInTransaction(() -> aplicar(bd, pull));
 
-        // La marca de tiempo solo avanza si todo salió bien. Se restan 5 segundos de margen:
-        // recibir un registro dos veces no daña nada (se guarda con Upsert).
         sesion.guardarDesdeSync(restarSegundos(pull.servidorAhora, 5));
 
-        // Portadas que no se pudieron bajar en una sincronización anterior
         bajarPortadas(app, bd.libroDao().todos());
     }
 
-    // Guarda lo recibido. El orden respeta las llaves foráneas.
     private static void aplicar(BaseDatos bd, RespuestaPull pull)
     {
         for (Editorial nueva : vacio(pull.editoriales))
@@ -376,7 +347,7 @@ public class Sincronizador
             Editorial local = bd.editorialDao().obtener(nueva.idEditorial);
             if (local != null && local.syncPendiente == 1)
             {
-                continue;   // hay un cambio local que aún no se envió: no se pisa
+                continue;
             }
             nueva.syncPendiente = 0;
             bd.editorialDao().guardar(nueva);
@@ -409,7 +380,7 @@ public class Sincronizador
                 continue;
             }
             nuevo.syncPendiente = 0;
-            nuevo.pdfLocal = (local == null) ? null : local.pdfLocal;   // dato solo local: se conserva
+            nuevo.pdfLocal = (local == null) ? null : local.pdfLocal;
             bd.libroDao().guardar(nuevo);
         }
         for (LibroAutor nueva : vacio(pull.librosAutores))
@@ -445,7 +416,7 @@ public class Sincronizador
             }
             if (intentos++ >= 40)
             {
-                break;   // lo que falte se baja en la próxima sincronización
+                break;
             }
             try
             {
@@ -453,7 +424,7 @@ public class Sincronizador
             }
             catch (SesionVencidaException | IOException e)
             {
-                throw e;   // sin sesión o sin red no tiene caso seguir
+                throw e;
             }
             catch (Exception e)
             {
@@ -462,14 +433,13 @@ public class Sincronizador
         }
     }
 
-    // Un alumno solo conserva el PDF de los libros que tiene prestados sin devolver
     private static void limpiarPdfsSinPrestamo(Context app, BaseDatos bd, String claveUsuario)
     {
         for (Libro libro : bd.libroDao().todos())
         {
             if (bd.prestamoDao().contarActivosDeUsuarioYLibro(claveUsuario, libro.isbn) > 0)
             {
-                continue;   // todavía lo tiene prestado
+                continue;
             }
 
             File porIsbn = Archivos.pdfDeLibro(app, libro.isbn);
@@ -477,7 +447,7 @@ public class Sincronizador
             {
                 porIsbn.delete();
             }
-            File antiguo = Archivos.pdf(app, libro.pdf);   // copia con el nombre antiguo (UUID)
+            File antiguo = Archivos.pdf(app, libro.pdf);
             if (antiguo.isFile())
             {
                 antiguo.delete();
@@ -488,10 +458,6 @@ public class Sincronizador
             }
         }
     }
-
-    /* ======================================================================
-       Ayudas
-       ====================================================================== */
 
     private static <T> T exigirExito(Response<T> respuesta) throws Exception
     {
@@ -544,11 +510,10 @@ public class Sincronizador
         }
         catch (Exception e)
         {
-            return DESDE_INICIAL;   // ante la duda, la próxima vez se pide todo
+            return DESDE_INICIAL;
         }
     }
 
-    // Guarda el resultado con la hora local para mostrarlo en pantalla
     private static void registrar(SesionUsuario sesion, String mensaje)
     {
         String hora = new SimpleDateFormat("dd/MM/yyyy HH:mm", Locale.getDefault()).format(new Date());

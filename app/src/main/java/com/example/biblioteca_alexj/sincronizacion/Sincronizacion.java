@@ -16,8 +16,6 @@ import androidx.work.WorkManager;
 import java.util.List;
 import java.util.concurrent.TimeUnit;
 
-// Programa la sincronización. Android la lanza cuando HAY internet:
-// si no lo hay, espera y la ejecuta sola cuando vuelva.
 public class Sincronizacion
 {
     private static final String TRABAJO_PEDIDO = "sync_pedido";
@@ -30,7 +28,6 @@ public class Sincronizacion
                 .build();
     }
 
-    // Una sincronización lo antes posible (cuando haya internet)
     public static void pedirSincronizacion(Context contexto)
     {
         OneTimeWorkRequest pedido = new OneTimeWorkRequest.Builder(TrabajoSincronizacion.class)
@@ -41,7 +38,6 @@ public class Sincronizacion
                 .enqueueUniqueWork(TRABAJO_PEDIDO, ExistingWorkPolicy.APPEND_OR_REPLACE, pedido);
     }
 
-    // Una vez cada 15 minutos (es lo mínimo que permite Android)
     public static void programarPeriodica(Context contexto)
     {
         PeriodicWorkRequest periodico =
@@ -52,7 +48,6 @@ public class Sincronizacion
                 .enqueueUniquePeriodicWork(TRABAJO_PERIODICO, ExistingPeriodicWorkPolicy.KEEP, periodico);
     }
 
-    // Para que las pantallas se enteren de cuándo cambia el estado
     public static LiveData<List<WorkInfo>> estado(Context contexto)
     {
         return WorkManager.getInstance(contexto.getApplicationContext())

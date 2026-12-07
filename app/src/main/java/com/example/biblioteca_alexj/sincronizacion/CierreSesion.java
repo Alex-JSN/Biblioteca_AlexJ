@@ -3,9 +3,11 @@ package com.example.biblioteca_alexj.sincronizacion;
 import android.app.Activity;
 import android.content.Context;
 import android.content.Intent;
+import android.util.Log;
 
 import com.bumptech.glide.Glide;
 import com.example.biblioteca_alexj.datos.local.BaseDatos;
+import com.example.biblioteca_alexj.ui.catalogo.CatalogoAlmacenLocal;
 import com.example.biblioteca_alexj.ui.login.LoginActivity;
 import com.example.biblioteca_alexj.util.HiloPrincipal;
 import com.example.biblioteca_alexj.util.SesionUsuario;
@@ -15,33 +17,61 @@ import java.io.File;
 
 public class CierreSesion
 {
-    // Borra TODO lo local: base de datos, portadas, PDF, caché de imágenes y sesión.
-    // Debe llamarse fuera del hilo principal.
     public static void borrarDatosLocales(Context contexto)
     {
         Context app = contexto.getApplicationContext();
 
         Sincronizacion.cancelarTodo(app);
+
         BaseDatos.obtener(app).clearAllTables();
+
         borrarCarpeta(new File(app.getFilesDir(), "portadas"));
         borrarCarpeta(new File(app.getFilesDir(), "pdfs"));
+
+        synchronized (CatalogoAlmacenLocal.class)
+        {
+            new SesionUsuario(app).olvidarTodo();
+            borrarCarpeta(new File(app.getCacheDir(), "catalogo"));
+        }
+
         Glide.get(app).clearDiskCache();
-        new SesionUsuario(app).olvidarTodo();
+
+        HiloPrincipal.ejecutar(() -> Glide.get(app).clearMemory());
     }
 
     private static void borrarCarpeta(File carpeta)
     {
+        if (!carpeta.exists())
+        {
+            return;
+        }
+
         File[] archivos = carpeta.listFiles();
+
         if (archivos != null)
         {
             for (File archivo : archivos)
             {
-                archivo.delete();
+                if (archivo.isDirectory())
+                {
+                    borrarCarpeta(archivo);
+                }
+                else
+                {
+                    if (!archivo.delete())
+                    {
+                        Log.w("CierreSesion", "No se pudo eliminar un archivo local.");
+                    }
+                }
             }
+        }
+
+        if (!carpeta.delete() && carpeta.exists())
+        {
+            Log.w("CierreSesion", "No se pudo eliminar una carpeta local.");
         }
     }
 
-    // Cuántos cambios hechos en el teléfono todavía no se han enviado al servidor
     public static int contarPendientes(BaseDatos bd)
     {
         return bd.editorialDao().pendientes().size()
@@ -52,14 +82,12 @@ public class CierreSesion
                 + bd.prestamoDao().pendientes().size();
     }
 
-    // Cerrar sesión NO borra nada: así se puede volver a entrar, incluso sin internet
     public static void cerrarSesion(Activity actividad)
     {
         new SesionUsuario(actividad).desactivar();
         irAlLogin(actividad);
     }
 
-    // Deja el teléfono limpio (útil si es compartido). Avisa si hay cambios sin enviar.
     public static void olvidarDispositivo(Activity actividad)
     {
         Context app = actividad.getApplicationContext();
@@ -68,15 +96,14 @@ public class CierreSesion
             int pendientes = contarPendientes(BaseDatos.obtener(app));
 
             HiloPrincipal.ejecutar(() -> {
-                if (actividad.isFinishing())
+                if (actividad.isFinishing() || actividad.isDestroyed())
                 {
                     return;
                 }
-                String mensaje = (pendientes == 0)
-                        ? "Se borrarán todos los datos de este teléfono. Para volver a entrar "
-                        + "necesitarás conexión a internet."
-                        : "Hay " + pendientes + " cambios que todavía no se han enviado al servidor y "
-                        + "se perderán. Además, para volver a entrar necesitarás internet.";
+
+                String mensaje = pendientes == 0
+                        ? "Se borrarán todos los datos de este teléfono. Para volver a entrar necesitarás conexión a internet."
+                        : "Hay " + pendientes + " cambios que todavía no se han enviado al servidor y se perderán. Además, para volver a entrar necesitarás internet.";
 
                 new MaterialAlertDialogBuilder(actividad)
                         .setTitle("Borrar datos de este teléfono")
@@ -94,7 +121,13 @@ public class CierreSesion
 
         BaseDatos.EJECUTOR.execute(() -> {
             borrarDatosLocales(app);
-            HiloPrincipal.ejecutar(() -> irAlLogin(actividad));
+
+            HiloPrincipal.ejecutar(() -> {
+                if (!actividad.isDestroyed())
+                {
+                    irAlLogin(actividad);
+                }
+            });
         });
     }
 

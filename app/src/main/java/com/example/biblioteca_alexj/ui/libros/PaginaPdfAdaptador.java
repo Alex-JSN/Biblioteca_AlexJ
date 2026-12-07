@@ -24,7 +24,6 @@ public class PaginaPdfAdaptador extends RecyclerView.Adapter<PaginaPdfAdaptador.
     private final int anchoPx;
     private final int total;
 
-    // Un solo hilo: PdfRenderer solo admite una página abierta a la vez
     private final ExecutorService hilo = Executors.newSingleThreadExecutor();
     private final Handler principal = new Handler(Looper.getMainLooper());
     private volatile boolean cerrado = false;
@@ -61,7 +60,7 @@ public class PaginaPdfAdaptador extends RecyclerView.Adapter<PaginaPdfAdaptador.
     public void onBindViewHolder(@NonNull Fila fila, int posicion)
     {
         fila.imagen.setImageDrawable(null);
-        fila.imagen.setMinimumHeight((int) (anchoPx * 1.414f));   // alto aproximado (A4) mientras carga
+        fila.imagen.setMinimumHeight((int) (anchoPx * 1.414f));
         fila.posicionPedida = posicion;
 
         hilo.execute(() -> {
@@ -75,7 +74,6 @@ public class PaginaPdfAdaptador extends RecyclerView.Adapter<PaginaPdfAdaptador.
                 return;
             }
             principal.post(() -> {
-                // Si la fila ya se reutilizó para otra página, el resultado se descarta
                 if (!cerrado && fila.posicionPedida == posicion)
                 {
                     fila.imagen.setMinimumHeight(0);
@@ -109,7 +107,6 @@ public class PaginaPdfAdaptador extends RecyclerView.Adapter<PaginaPdfAdaptador.
         }
     }
 
-    // El cierre también va por el hilo de dibujado, para no cerrar a mitad de una página
     public void cerrar()
     {
         cerrado = true;

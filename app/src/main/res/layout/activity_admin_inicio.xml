@@ -1,15 +1,16 @@
-<?xml version="1.0" encoding="utf-8"?>
-<ScrollView xmlns:android="http://schemas.android.com/apk/res/android"
-    xmlns:app="http://schemas.android.com/apk/res-auto"
+
+<ScrollView
+    xmlns:android="http://schemas.android.com/apk/res/android"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
-    android:fitsSystemWindows="true">
+    android:fitsSystemWindows="true"
+    android:fillViewport="true">
 
     <LinearLayout
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
         android:orientation="vertical"
-        android:padding="16dp">
+        android:padding="12dp">
 
         <TextView
             android:id="@+id/tvBienvenida"
@@ -21,266 +22,20 @@
             android:textStyle="bold" />
 
         <GridLayout
+            android:id="@+id/gridAdmin"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:columnCount="2">
+            android:columnCount="3"
+            android:rowCount="3" />
 
-            <!-- LIBROS -->
-            <com.google.android.material.card.MaterialCardView
-                android:id="@+id/btnLibros"
-                style="@style/TarjetaMenu"
-                android:layout_width="0dp"
-                android:layout_height="140dp"
-                android:layout_columnWeight="1"
-                android:layout_margin="8dp">
-
-                <FrameLayout
-                    android:layout_width="match_parent"
-                    android:layout_height="match_parent">
-
-                    <LinearLayout
-                        android:layout_width="match_parent"
-                        android:layout_height="match_parent"
-                        android:gravity="center"
-                        android:orientation="vertical">
-                        <ImageView
-                            android:layout_width="48dp"
-                            android:layout_height="48dp"
-                            android:importantForAccessibility="no"
-                            android:src="@drawable/ic_libros"
-                            app:tint="?attr/colorPrimary" />
-                        <TextView
-                            android:layout_width="wrap_content"
-                            android:layout_height="wrap_content"
-                            android:layout_marginTop="8dp"
-                            android:text="Libros"
-                            android:textStyle="bold" />
-                    </LinearLayout>
-
-                    <TextView
-                        android:id="@+id/cntLibros"
-                        style="@style/ContadorTarjeta" />
-                </FrameLayout>
-            </com.google.android.material.card.MaterialCardView>
-
-            <!-- AUTORES -->
-            <com.google.android.material.card.MaterialCardView
-                android:id="@+id/btnAutores"
-                style="@style/TarjetaMenu"
-                android:layout_width="0dp"
-                android:layout_height="140dp"
-                android:layout_columnWeight="1"
-                android:layout_margin="8dp">
-
-                <FrameLayout
-                    android:layout_width="match_parent"
-                    android:layout_height="match_parent">
-
-                    <LinearLayout
-                        android:layout_width="match_parent"
-                        android:layout_height="match_parent"
-                        android:gravity="center"
-                        android:orientation="vertical">
-                        <ImageView
-                            android:layout_width="48dp"
-                            android:layout_height="48dp"
-                            android:importantForAccessibility="no"
-                            android:src="@drawable/ic_autores"
-                            app:tint="?attr/colorPrimary" />
-                        <TextView
-                            android:layout_width="wrap_content"
-                            android:layout_height="wrap_content"
-                            android:layout_marginTop="8dp"
-                            android:text="Autores"
-                            android:textStyle="bold" />
-                    </LinearLayout>
-
-                    <TextView
-                        android:id="@+id/cntAutores"
-                        style="@style/ContadorTarjeta" />
-                </FrameLayout>
-            </com.google.android.material.card.MaterialCardView>
-
-            <!-- EDITORIALES -->
-            <com.google.android.material.card.MaterialCardView
-                android:id="@+id/btnEditoriales"
-                style="@style/TarjetaMenu"
-                android:layout_width="0dp"
-                android:layout_height="140dp"
-                android:layout_columnWeight="1"
-                android:layout_margin="8dp">
-
-                <FrameLayout
-                    android:layout_width="match_parent"
-                    android:layout_height="match_parent">
-
-                    <LinearLayout
-                        android:layout_width="match_parent"
-                        android:layout_height="match_parent"
-                        android:gravity="center"
-                        android:orientation="vertical">
-                        <ImageView
-                            android:layout_width="48dp"
-                            android:layout_height="48dp"
-                            android:importantForAccessibility="no"
-                            android:src="@drawable/ic_editoriales"
-                            app:tint="?attr/colorPrimary" />
-                        <TextView
-                            android:layout_width="wrap_content"
-                            android:layout_height="wrap_content"
-                            android:layout_marginTop="8dp"
-                            android:text="Editoriales"
-                            android:textStyle="bold" />
-                    </LinearLayout>
-
-                    <TextView
-                        android:id="@+id/cntEditoriales"
-                        style="@style/ContadorTarjeta" />
-                </FrameLayout>
-            </com.google.android.material.card.MaterialCardView>
-
-            <!-- USUARIOS -->
-            <com.google.android.material.card.MaterialCardView
-                android:id="@+id/btnUsuarios"
-                style="@style/TarjetaMenu"
-                android:layout_width="0dp"
-                android:layout_height="140dp"
-                android:layout_columnWeight="1"
-                android:layout_margin="8dp">
-
-                <FrameLayout
-                    android:layout_width="match_parent"
-                    android:layout_height="match_parent">
-
-                    <LinearLayout
-                        android:layout_width="match_parent"
-                        android:layout_height="match_parent"
-                        android:gravity="center"
-                        android:orientation="vertical">
-                        <ImageView
-                            android:layout_width="48dp"
-                            android:layout_height="48dp"
-                            android:importantForAccessibility="no"
-                            android:src="@drawable/ic_usuarios"
-                            app:tint="?attr/colorPrimary" />
-                        <TextView
-                            android:layout_width="wrap_content"
-                            android:layout_height="wrap_content"
-                            android:layout_marginTop="8dp"
-                            android:text="Usuarios"
-                            android:textStyle="bold" />
-                    </LinearLayout>
-
-                    <TextView
-                        android:id="@+id/cntUsuarios"
-                        style="@style/ContadorTarjeta" />
-                </FrameLayout>
-            </com.google.android.material.card.MaterialCardView>
-
-            <!-- PRÉSTAMOS -->
-            <com.google.android.material.card.MaterialCardView
-                android:id="@+id/btnPrestamos"
-                style="@style/TarjetaMenu"
-                android:layout_width="0dp"
-                android:layout_height="140dp"
-                android:layout_columnWeight="1"
-                android:layout_margin="8dp">
-
-                <FrameLayout
-                    android:layout_width="match_parent"
-                    android:layout_height="match_parent">
-
-                    <LinearLayout
-                        android:layout_width="match_parent"
-                        android:layout_height="match_parent"
-                        android:gravity="center"
-                        android:orientation="vertical">
-                        <ImageView
-                            android:layout_width="48dp"
-                            android:layout_height="48dp"
-                            android:importantForAccessibility="no"
-                            android:src="@drawable/ic_prestamos"
-                            app:tint="?attr/colorPrimary" />
-                        <TextView
-                            android:layout_width="wrap_content"
-                            android:layout_height="wrap_content"
-                            android:layout_marginTop="8dp"
-                            android:text="Préstamos"
-                            android:textStyle="bold" />
-                    </LinearLayout>
-
-                    <TextView
-                        android:id="@+id/cntPrestamos"
-                        style="@style/ContadorTarjeta" />
-                </FrameLayout>
-            </com.google.android.material.card.MaterialCardView>
-
-            <!-- CERRAR SESIÓN (sin contador) -->
-            <com.google.android.material.card.MaterialCardView
-                android:id="@+id/btnCerrarSesion"
-                style="@style/TarjetaMenu"
-                android:layout_width="0dp"
-                android:layout_height="140dp"
-                android:layout_columnWeight="1"
-                android:layout_margin="8dp">
-                <LinearLayout
-                    android:layout_width="match_parent"
-                    android:layout_height="match_parent"
-                    android:gravity="center"
-                    android:orientation="vertical">
-                    <ImageView
-                        android:layout_width="48dp"
-                        android:layout_height="48dp"
-                        android:importantForAccessibility="no"
-                        android:src="@drawable/ic_logout"
-                        app:tint="?attr/colorError" />
-                    <TextView
-                        android:layout_width="wrap_content"
-                        android:layout_height="wrap_content"
-                        android:layout_marginTop="8dp"
-                        android:text="Cerrar sesión"
-                        android:textStyle="bold" />
-                </LinearLayout>
-            </com.google.android.material.card.MaterialCardView>
-
-        </GridLayout>
-
-        <!-- SINCRONIZACIÓN -->
         <TextView
             android:id="@+id/tvSync"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:layout_marginStart="8dp"
-            android:layout_marginTop="16dp"
-            android:layout_marginEnd="8dp"
-            android:textColor="?android:attr/textColorSecondary" />
-
-        <com.google.android.material.button.MaterialButton
-            android:id="@+id/btnSincronizar"
-            style="?attr/materialButtonOutlinedStyle"
-            android:layout_width="match_parent"
-            android:layout_height="56dp"
-            android:layout_marginStart="8dp"
-            android:layout_marginTop="8dp"
-            android:layout_marginEnd="8dp"
-            android:text="Sincronizar ahora"
-            android:textAllCaps="false"
-            app:cornerRadius="28dp"
-            app:icon="@drawable/ic_sincronizar"
-            app:iconGravity="textStart" />
-
-        <com.google.android.material.button.MaterialButton
-            android:id="@+id/btnBorrarDatos"
-            style="@style/Widget.MaterialComponents.Button.TextButton"
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:layout_margin="8dp"
-            android:text="Borrar datos de este teléfono"
-            android:textAllCaps="false"
-            android:textColor="?attr/colorError"
-            app:icon="@drawable/ic_eliminar"
-            app:iconGravity="textStart"
-            app:iconTint="?attr/colorError" />
+            android:layout_margin="12dp"
+            android:textColor="?android:attr/textColorSecondary"
+            android:textSize="14sp" />
 
     </LinearLayout>
+
 </ScrollView>

@@ -43,9 +43,18 @@ public class LibroRepositorio extends RepositorioBase
         return bd.libroDao().buscar(limpiar(texto));
     }
 
-    public LiveData<List<Libro>> buscarDeUsuario(String claveUsuario, String texto)
+    public LiveData<List<Libro>> buscarDeUsuario(
+            String claveUsuario,
+            String texto)
     {
-        return bd.libroDao().buscarDeUsuario(claveUsuario, limpiar(texto));
+        SesionUsuario sesion =
+                new SesionUsuario(contexto);
+
+        return bd.libroDao().buscarDeUsuario(
+                claveUsuario,
+                limpiar(texto),
+                sesion.diasPrestamo()
+        );
     }
 
     public LiveData<Libro> observar(String isbn)
@@ -63,7 +72,6 @@ public class LibroRepositorio extends RepositorioBase
         return bd.libroAutorDao().autoresDeLibro(isbn);
     }
 
-    // esNuevo = true registra un libro; false edita uno existente
     public void guardar(boolean esNuevo, String isbn, String titulo, String edicion, String portada, String pdf, String idEditorial, List<String> idsAutores, Resultado resultado)
     {
         ejecutar(resultado, () -> {
@@ -106,17 +114,13 @@ public class LibroRepositorio extends RepositorioBase
                         "El libro no existe.");
             }
 
-            // Si el ISBN pertenecía a un libro eliminado, se reutiliza su fila
             Libro libro = (existente != null) ? existente : new Libro();
 
-            // Si cambió el PDF, la copia que había en el teléfono ya no corresponde
             if (!pdfLimpio.equals(libro.pdf))
             {
                 libro.pdfLocal = null;
             }
 
-            // Un PDF recién elegido está guardado con su nombre temporal (UUID.pdf):
-            // aquí pasa a llamarse ISBN.pdf, y se anota de qué versión es esa copia
             if (Archivos.pdf(contexto, pdfLimpio).isFile())
             {
                 exigir(Archivos.adoptarPdf(contexto, pdfLimpio, isbnLimpio),
@@ -134,7 +138,6 @@ public class LibroRepositorio extends RepositorioBase
             libro.eliminado = 0;
             libro.syncPendiente = 1;
 
-            // Libro y autores se guardan juntos: o se guarda todo o nada
             bd.runInTransaction(() -> {
                 bd.libroDao().guardar(libro);
                 sincronizarAutores(isbnLimpio, autores);
@@ -149,13 +152,11 @@ public class LibroRepositorio extends RepositorioBase
                     "No se puede eliminar: el libro tiene préstamos sin devolver.");
             bd.libroDao().eliminar(isbn, Fechas.ahoraUtc());
 
-            // La copia del PDF en este teléfono ya no hace falta
             Archivos.pdfDeLibro(contexto, isbn).delete();
             bd.libroDao().guardarRutaPdf(isbn, null);
         });
     }
 
-    // Deja en la base exactamente los autores seleccionados
     private void sincronizarAutores(String isbn, List<String> idsSeleccionados)
     {
         String ahora = Fechas.ahoraUtc();
@@ -169,7 +170,6 @@ public class LibroRepositorio extends RepositorioBase
 
             if (debeEstar && relacion.eliminado == 1)
             {
-                // Estaba quitado y se vuelve a agregar
                 relacion.eliminado = 0;
                 relacion.actualizadoEn = ahora;
                 relacion.syncPendiente = 1;
@@ -211,7 +211,6 @@ public class LibroRepositorio extends RepositorioBase
         String ejecutar() throws Exception;
     }
 
-    // Copiar archivos o validar permisos: va en segundo plano
     private void importar(ResultadoArchivo resultado, Importacion importacion)
     {
         BaseDatos.EJECUTOR.execute(() -> {
@@ -236,8 +235,6 @@ public class LibroRepositorio extends RepositorioBase
         });
     }
 
-    // Comprueba si puede leer el libro. El alumno necesita un préstamo sin devolver
-    // y que no haya vencido. Si puede, devuelve el nombre del PDF en el servidor.
     public void autorizarLectura(String claveUsuario, boolean esAdministrador,
                                  String isbn, ResultadoArchivo resultado)
     {
@@ -258,9 +255,6 @@ public class LibroRepositorio extends RepositorioBase
         });
     }
 
-    // Deja listo ISBN.pdf en el teléfono: lo usa si ya está y es la versión vigente,
-    // adopta una copia con el nombre antiguo, o lo descarga del servidor.
-    // Devuelve el ISBN; el archivo se abre con Archivos.pdfDeLibro(...).
     public void prepararPdf(String isbn, ResultadoArchivo resultado)
     {
         importar(resultado, () -> {
@@ -270,17 +264,16 @@ public class LibroRepositorio extends RepositorioBase
             File local = Archivos.pdfDeLibro(contexto, isbn);
             if (local.isFile() && libro.pdf.equals(libro.pdfLocal))
             {
-                return isbn;   // la copia del teléfono es la versión vigente
+                return isbn;
             }
 
-            // Copia guardada con el nombre antiguo (UUID.pdf): se renombra en vez de volver a bajarla
             if (Archivos.adoptarPdf(contexto, libro.pdf, isbn))
             {
                 bd.libroDao().guardarRutaPdf(isbn, libro.pdf);
                 return isbn;
             }
 
-            local.delete();   // si había una copia de una versión anterior, ya no sirve
+            local.delete();
             try
             {
                 Descargas.pdf(contexto, libro.pdf, isbn);

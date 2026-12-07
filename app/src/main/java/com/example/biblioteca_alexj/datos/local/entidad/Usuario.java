@@ -35,7 +35,7 @@ public class Usuario
 
     @NonNull
     @ColumnInfo(name = "TipoUsuario")
-    public String tipoUsuario;          // "administrador" o "alumno"
+    public String tipoUsuario;
 
     @Nullable
     @ColumnInfo(name = "Telefono")
@@ -58,7 +58,7 @@ public class Usuario
     public String numeroExterior;
 
     @Nullable
-    @ColumnInfo(name = "ContrasenaPendiente")   // solo local: contraseña inicial CIFRADA, hasta que el servidor la reciba
+    @ColumnInfo(name = "ContrasenaPendiente")
     public String contrasenaPendiente;
 
     @NonNull

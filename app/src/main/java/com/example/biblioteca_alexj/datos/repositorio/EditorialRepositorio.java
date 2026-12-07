@@ -22,15 +22,32 @@ public class EditorialRepositorio extends RepositorioBase
         return bd.editorialDao().listar();
     }
 
-    // id = null crea una editorial nueva; con id edita la existente
-    public void guardar(String id, String nombre, Resultado resultado)
+    public LiveData<List<Editorial>> buscar(String texto)
+    {
+        String consulta = limpiar(texto);
+
+        return consulta.isEmpty()
+                ? listar()
+                : bd.editorialDao().buscar(consulta);
+    }
+
+    public void guardar(
+            String id,
+            String nombre,
+            Resultado resultado)
     {
         ejecutar(resultado, () -> {
+
             String nombreLimpio = limpiar(nombre);
-            exigir(!nombreLimpio.isEmpty(), "El nombre de la editorial es obligatorio.");
-            exigir(nombreLimpio.length() <= 100, "El nombre no puede pasar de 100 caracteres.");
+
+            exigir(!nombreLimpio.isEmpty(),
+                    "El nombre de la editorial es obligatorio.");
+
+            exigir(nombreLimpio.length() <= 100,
+                    "El nombre no puede pasar de 100 caracteres.");
 
             Editorial editorial;
+
             if (id == null)
             {
                 editorial = new Editorial();
@@ -46,6 +63,7 @@ public class EditorialRepositorio extends RepositorioBase
             editorial.actualizadoEn = Fechas.ahoraUtc();
             editorial.eliminado = 0;
             editorial.syncPendiente = 1;
+
             bd.editorialDao().guardar(editorial);
         });
     }
@@ -53,8 +71,10 @@ public class EditorialRepositorio extends RepositorioBase
     public void eliminar(String id, Resultado resultado)
     {
         ejecutar(resultado, () -> {
+
             exigir(bd.editorialDao().contarLibrosActivos(id) == 0,
                     "No se puede eliminar: la editorial tiene libros activos.");
+
             bd.editorialDao().eliminar(id, Fechas.ahoraUtc());
         });
     }

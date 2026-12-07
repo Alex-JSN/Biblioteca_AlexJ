@@ -8,15 +8,11 @@ import java.security.SecureRandom;
 import javax.crypto.SecretKeyFactory;
 import javax.crypto.spec.PBEKeySpec;
 
-// Permite comprobar una contraseña SIN servidor, sin guardar la contraseña:
-// se guarda solo una huella lenta (PBKDF2) cifrada con el Keystore.
 public class VerificadorLocal
 {
-
     private static final int ITERACIONES = 120_000;
     private static final int BITS = 256;
 
-    // Devuelve la huella ya cifrada, lista para guardar
     public static String crear(String contrasena) throws Exception
     {
         byte[] sal = new byte[16];
@@ -40,7 +36,6 @@ public class VerificadorLocal
             String[] partes = texto.split("\\$");
             byte[] sal = Base64.decode(partes[0], Base64.NO_WRAP);
             byte[] esperada = Base64.decode(partes[1], Base64.NO_WRAP);
-            // Comparación en tiempo constante
             return MessageDigest.isEqual(esperada, derivar(contrasena, sal));
         }
         catch (Exception e)

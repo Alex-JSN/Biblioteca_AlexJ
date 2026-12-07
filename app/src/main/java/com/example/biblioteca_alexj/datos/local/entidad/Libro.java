@@ -41,7 +41,7 @@ public class Libro
     public String pdf;
 
     @Nullable
-    @ColumnInfo(name = "PdfLocal")      // solo local: ruta del PDF descargado
+    @ColumnInfo(name = "PdfLocal")
     public String pdfLocal;
 
     @NonNull

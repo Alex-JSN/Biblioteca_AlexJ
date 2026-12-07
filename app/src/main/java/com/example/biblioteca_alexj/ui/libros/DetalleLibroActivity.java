@@ -46,7 +46,6 @@ public class DetalleLibroActivity extends AppCompatActivity
 
         LibroRepositorio repositorio = new LibroRepositorio(this);
 
-        // Si el libro se elimina (o no existe), la pantalla se cierra sola
         repositorio.observar(isbn).observe(this, libro -> {
             if (libro == null)
             {
@@ -98,7 +97,6 @@ public class DetalleLibroActivity extends AppCompatActivity
             startActivity(intent);
         });
 
-        // Eliminar: solo para el administrador
         if (sesion.esAdministrador())
         {
             View btnEditar = findViewById(R.id.btnEditar);
@@ -117,7 +115,8 @@ public class DetalleLibroActivity extends AppCompatActivity
                     .setNegativeButton("Cancelar", null)
                     .setPositiveButton("Eliminar", (dialogo, cual) ->
                             repositorio.eliminar(isbn, (exito, mensaje) -> {
-                                if (!exito) {
+                                if (!exito)
+                                {
                                     Toast.makeText(this, mensaje, Toast.LENGTH_LONG).show();
                                 }
                             }))

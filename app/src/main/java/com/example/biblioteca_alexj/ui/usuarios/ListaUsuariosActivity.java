@@ -39,7 +39,7 @@ public class ListaUsuariosActivity extends AppCompatActivity implements UsuarioA
 
         SesionUsuario sesion = new SesionUsuario(this);
         if (!sesion.haySesion() || !sesion.esAdministrador())
-        {   // protección: solo administradores
+        {
             startActivity(new Intent(this, MainActivity.class));
             finish();
             return;
@@ -62,7 +62,9 @@ public class ListaUsuariosActivity extends AppCompatActivity implements UsuarioA
         etBuscar.addTextChangedListener(new TextWatcher()
         {
             @Override
-            public void beforeTextChanged(CharSequence s, int inicio, int cuenta, int despues) { }
+            public void beforeTextChanged(CharSequence s, int inicio, int cuenta, int despues)
+            {
+            }
 
             @Override
             public void onTextChanged(CharSequence s, int inicio, int antes, int cuenta)
@@ -71,7 +73,9 @@ public class ListaUsuariosActivity extends AppCompatActivity implements UsuarioA
             }
 
             @Override
-            public void afterTextChanged(Editable s) { }
+            public void afterTextChanged(Editable s)
+            {
+            }
         });
 
         repositorio.listar().observe(this, lista -> {

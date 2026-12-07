@@ -19,11 +19,8 @@ import com.google.android.material.textfield.TextInputLayout;
 
 public class FormularioUsuarioActivity extends AppCompatActivity
 {
-    // Sin este dato crea un usuario nuevo; con él, edita ese usuario
     public static final String EXTRA_CLAVE = "clave";
-
     private UsuarioRepositorio repositorio;
-
     private TextInputEditText etClave;
     private TextInputEditText etNombre;
     private TextInputEditText etPaterno;
@@ -42,8 +39,6 @@ public class FormularioUsuarioActivity extends AppCompatActivity
     private boolean esNuevo;
     private String claveOriginal;
     private boolean cargado;
-
-    // Los usuarios nuevos son alumnos; al editar se conserva el tipo que ya tenían
     private String tipoOriginal = "alumno";
 
     @Override
@@ -53,7 +48,7 @@ public class FormularioUsuarioActivity extends AppCompatActivity
 
         SesionUsuario sesion = new SesionUsuario(this);
         if (!sesion.haySesion() || !sesion.esAdministrador())
-        {   // protección: solo administradores
+        {
             startActivity(new Intent(this, MainActivity.class));
             finish();
             return;
@@ -99,7 +94,7 @@ public class FormularioUsuarioActivity extends AppCompatActivity
 
     private void cargarUsuario()
     {
-        etClave.setEnabled(false);   // la clave identifica al usuario: no se cambia
+        etClave.setEnabled(false);
 
         repositorio.observar(claveOriginal).observe(this, usuario -> {
             if (cargado)
@@ -113,9 +108,8 @@ public class FormularioUsuarioActivity extends AppCompatActivity
             }
             cargado = true;
 
-            tipoOriginal = usuario.tipoUsuario;   // se conserva al guardar
+            tipoOriginal = usuario.tipoUsuario;
 
-            // Si se edita a un administrador, el selector muestra su rol real
             rbAlumno.setText("administrador".equals(usuario.tipoUsuario)
                     ? "Administrador" : "Alumno");
 
@@ -150,7 +144,7 @@ public class FormularioUsuarioActivity extends AppCompatActivity
         datos.colonia = texto(etColonia);
         datos.ciudad = texto(etCiudad);
 
-        btnGuardar.setEnabled(false);   // evita guardar dos veces con un doble toque
+        btnGuardar.setEnabled(false);
         repositorio.guardar(esNuevo, datos, (exito, mensaje) -> {
             if (exito)
             {

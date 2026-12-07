@@ -17,10 +17,10 @@ import retrofit2.converter.gson.GsonConverterFactory;
 
 public class ClienteApi
 {
-    // Solo HTTPS: Android bloquea el tráfico sin cifrar por defecto
     public static final String URL_BASE = "https://biblioteca.alwaysdata.net/";
     private static volatile ServicioApi servicio;
     private static volatile Gson gson;
+
     public static ServicioApi servicio(Context contexto)
     {
         if (servicio == null)
@@ -34,9 +34,8 @@ public class ClienteApi
                     OkHttpClient cliente = new OkHttpClient.Builder()
                             .connectTimeout(20, TimeUnit.SECONDS)
                             .readTimeout(120, TimeUnit.SECONDS)
-                            .writeTimeout(180, TimeUnit.SECONDS)   // subir un PDF de 50 MB tarda
+                            .writeTimeout(180, TimeUnit.SECONDS)
                             .addInterceptor(cadena -> {
-                                // A cada petición se le agrega el token de la sesión
                                 Request.Builder pedido = cadena.request().newBuilder();
                                 String token = sesion.token();
                                 if (token != null)
@@ -59,10 +58,6 @@ public class ClienteApi
         return servicio;
     }
 
-    // Convierte entre las entidades de Room y el JSON del servidor:
-    //  - campos camelCase de Java  <->  columnas PascalCase (claveUsuario <-> ClaveUsuario, isbn <-> ISBN)
-    //  - los campos que solo existen en el teléfono (syncPendiente, pdfLocal, contrasenaPendiente)
-    //    nunca viajan dentro de una entidad
     public static Gson gson()
     {
         if (gson == null)

@@ -42,7 +42,7 @@ public class LoginActivity extends AppCompatActivity
 
         autenticacion = new AutenticacionRepositorio(this);
 
-        btnIngresar.setOnClickListener(v -> intentarIngresar());   // <- la línea que faltaba
+        btnIngresar.setOnClickListener(v -> intentarIngresar());
 
         etContrasena.setOnEditorActionListener((v, actionId, event) -> {
             if (actionId == android.view.inputmethod.EditorInfo.IME_ACTION_DONE)
@@ -57,7 +57,6 @@ public class LoginActivity extends AppCompatActivity
     private void intentarIngresar()
     {
         String correo = etCorreo.getText() == null ? "" : etCorreo.getText().toString().trim();
-        // La contraseña no se recorta: los espacios pueden ser parte de ella
         String contrasena = etContrasena.getText() == null ? "" : etContrasena.getText().toString();
 
         tilCorreo.setError(null);

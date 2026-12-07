@@ -33,15 +33,15 @@ public class Prestamo
     @PrimaryKey
     @NonNull
     @ColumnInfo(name = "IdPrestamo")
-    public String idPrestamo;           // UUID generado en el celular
+    public String idPrestamo;
 
     @NonNull
     @ColumnInfo(name = "Salida")
-    public String salida;               // "YYYY-MM-DD"
+    public String salida;
 
     @Nullable
     @ColumnInfo(name = "Devolucion")
-    public String devolucion;           // "YYYY-MM-DD" o null
+    public String devolucion;
 
     @NonNull
     @ColumnInfo(name = "ActualizadoEn")

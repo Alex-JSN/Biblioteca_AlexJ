@@ -40,7 +40,6 @@ public class AutenticacionRepositorio extends RepositorioBase
             }
             catch (IOException e)
             {
-                // No hay conexión: se intenta entrar con lo que ya hay en el teléfono
                 entrarSinConexion(correoLimpio, contrasena);
                 return;
             }
@@ -56,7 +55,6 @@ public class AutenticacionRepositorio extends RepositorioBase
 
             Usuario usuario = cuerpo.usuario;
 
-            // Si en este teléfono había datos de OTRA persona, se borran antes de continuar
             String propietario = sesion.propietarioLocal();
             if (propietario != null && !propietario.equals(usuario.claveUsuario))
             {
@@ -70,7 +68,6 @@ public class AutenticacionRepositorio extends RepositorioBase
         });
     }
 
-    // Solo funciona con la misma cuenta que ya inició sesión antes en este teléfono
     private void entrarSinConexion(String correo, String contrasena) throws ReglaException
     {
         exigir(sesion.bloqueadoHasta() <= System.currentTimeMillis(),
@@ -83,7 +80,6 @@ public class AutenticacionRepositorio extends RepositorioBase
         if (!hayCuentaLocal || !VerificadorLocal.coincide(sesion.verificador(), contrasena))
         {
             sesion.registrarFalloSinConexion();
-            // Mismo mensaje en todos los casos: no revela si el correo existe
             throw new ReglaException("Sin conexión: solo puedes entrar sin internet con la cuenta "
                     + "que ya usaste en este teléfono y con su contraseña.");
         }

@@ -19,14 +19,12 @@ public interface LibroAutorDao
     @Upsert
     void guardarTodos(List<LibroAutor> relaciones);
 
-    // Los autores de un libro, para mostrar en pantalla
     @Query("SELECT a.* FROM autores a " +
             "INNER JOIN libros_autores la ON la.IdAutor = a.IdAutor " +
             "WHERE la.ISBN = :isbn AND la.Eliminado = 0 AND a.Eliminado = 0 " +
             "ORDER BY a.Nombre, a.Paterno")
     LiveData<List<Autor>> autoresDeLibro(String isbn);
 
-    // Todas las relaciones del libro (incluso las eliminadas), para el formulario de edición
     @Query("SELECT * FROM libros_autores WHERE ISBN = :isbn")
     List<LibroAutor> relacionesDeLibro(String isbn);
 

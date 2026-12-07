@@ -30,7 +30,6 @@ public class UsuarioRepositorio extends RepositorioBase
         return bd.usuarioDao().observar(claveUsuario);
     }
 
-    // Se guarda en el teléfono y queda pendiente; el servidor lo recibe en la próxima sincronización
     public void guardar(boolean esNuevo, SolicitudUsuario datos, Resultado resultado)
     {
         ejecutar(resultado, () -> {
@@ -46,7 +45,6 @@ public class UsuarioRepositorio extends RepositorioBase
             Usuario existente = bd.usuarioDao().obtener(datos.claveUsuario);
             if (esNuevo)
             {
-                // Una clave de un usuario eliminado se puede reutilizar (se reactiva)
                 exigir(existente == null || existente.eliminado == 1, "Ya existe un usuario con esa clave.");
             }
             else
@@ -72,8 +70,6 @@ public class UsuarioRepositorio extends RepositorioBase
             usuario.actualizadoEn = Fechas.ahoraUtc();
             usuario.syncPendiente = 1;
 
-            // Si se escribió una contraseña, se guarda CIFRADA hasta que el servidor la reciba.
-            // Si no, se conserva la que ya estaba pendiente (por ejemplo, de un usuario aún sin enviar).
             if (datos.contrasena != null)
             {
                 usuario.contrasenaPendiente = AlmacenSeguro.cifrar(datos.contrasena);
@@ -95,8 +91,6 @@ public class UsuarioRepositorio extends RepositorioBase
         });
     }
 
-    // Las mismas reglas que aplica el servidor, para avisar de inmediato.
-    // El servidor las vuelve a comprobar al recibir el usuario.
     private void validar(boolean esNuevo, SolicitudUsuario d) throws ReglaException
     {
         d.claveUsuario = limpiar(d.claveUsuario);
@@ -137,7 +131,6 @@ public class UsuarioRepositorio extends RepositorioBase
             exigir(d.ciudad != null, "Para un alumno es obligatorio indicar la ciudad.");
         }
 
-        // La contraseña no se recorta: los espacios pueden ser parte de ella
         if (d.contrasena != null && d.contrasena.isEmpty())
         {
             d.contrasena = null;

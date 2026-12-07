@@ -21,6 +21,14 @@ public interface AutorDao
     @Query("SELECT * FROM autores WHERE Eliminado = 0 ORDER BY Nombre, Paterno")
     LiveData<List<Autor>> listar();
 
+    @Query("SELECT * FROM autores WHERE Eliminado = 0 AND (" +
+            "Nombre LIKE '%' || :texto || '%' OR " +
+            "Paterno LIKE '%' || :texto || '%' OR " +
+            "COALESCE(Materno, '') LIKE '%' || :texto || '%' OR " +
+            "(Nombre || ' ' || Paterno || ' ' || COALESCE(Materno, '')) " +
+            "LIKE '%' || :texto || '%') ORDER BY Nombre, Paterno")
+    LiveData<List<Autor>> buscar(String texto);
+
     @Query("SELECT * FROM autores WHERE IdAutor = :id")
     Autor obtener(String id);
 
@@ -33,7 +41,6 @@ public interface AutorDao
     @Query("UPDATE autores SET SyncPendiente = 0 WHERE IdAutor = :id")
     void marcarSincronizado(String id);
 
-    // Regla de negocio: no eliminar un autor con libros activos
     @Query("SELECT COUNT(*) FROM libros_autores la " +
             "INNER JOIN libros l ON l.ISBN = la.ISBN " +
             "WHERE la.IdAutor = :id AND la.Eliminado = 0 AND l.Eliminado = 0")

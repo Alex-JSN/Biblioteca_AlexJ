@@ -23,7 +23,7 @@ public class ErrorApi
         }
         catch (Exception ignorado)
         {
-            // si no es JSON, se usa el mensaje genérico
+            String mensajeError = ignorado.getMessage();
         }
         return "El servidor respondió con un error (" + respuesta.code() + ").";
     }

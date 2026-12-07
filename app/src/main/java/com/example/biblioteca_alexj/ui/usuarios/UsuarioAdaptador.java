@@ -25,7 +25,8 @@ public class UsuarioAdaptador extends ListAdapter<Usuario, UsuarioAdaptador.Fila
     }
 
     private static final DiffUtil.ItemCallback<Usuario> DIFERENCIAS =
-            new DiffUtil.ItemCallback<Usuario>() {
+            new DiffUtil.ItemCallback<Usuario>()
+            {
                 @Override
                 public boolean areItemsTheSame(@NonNull Usuario a, @NonNull Usuario b)
                 {
@@ -45,7 +46,7 @@ public class UsuarioAdaptador extends ListAdapter<Usuario, UsuarioAdaptador.Fila
                 }
             };
 
-    private final String claveActual;   // el administrador que está usando la app
+    private final String claveActual;
     private final Escuchador escuchador;
 
     public UsuarioAdaptador(String claveActual, Escuchador escuchador)
@@ -86,7 +87,6 @@ public class UsuarioAdaptador extends ListAdapter<Usuario, UsuarioAdaptador.Fila
             fila.tvTelefono.setText("Tel. " + usuario.telefono);
         }
 
-        // Nadie puede eliminar su propia cuenta
         fila.btnEliminar.setVisibility(
                 usuario.claveUsuario.equals(claveActual) ? View.GONE : View.VISIBLE);
 

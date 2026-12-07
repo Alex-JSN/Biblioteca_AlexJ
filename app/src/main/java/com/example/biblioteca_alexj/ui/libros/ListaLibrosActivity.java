@@ -2,13 +2,10 @@ package com.example.biblioteca_alexj.ui.libros;
 
 import android.content.Intent;
 import android.os.Bundle;
-import android.text.Editable;
-import android.text.TextWatcher;
 import android.view.View;
 import android.widget.TextView;
 
 import androidx.appcompat.app.AppCompatActivity;
-import androidx.lifecycle.LiveData;
 import androidx.recyclerview.widget.LinearLayoutManager;
 import androidx.recyclerview.widget.RecyclerView;
 
@@ -16,18 +13,19 @@ import com.example.biblioteca_alexj.MainActivity;
 import com.example.biblioteca_alexj.R;
 import com.example.biblioteca_alexj.datos.local.entidad.Libro;
 import com.example.biblioteca_alexj.datos.repositorio.LibroRepositorio;
+import com.example.biblioteca_alexj.util.ControladorBusqueda;
 import com.example.biblioteca_alexj.util.SesionUsuario;
 import com.google.android.material.textfield.TextInputEditText;
+import com.google.android.material.textfield.TextInputLayout;
 
-import java.util.List;
-
-public class ListaLibrosActivity extends AppCompatActivity implements LibroAdaptador.Escuchador
+public class ListaLibrosActivity extends AppCompatActivity
+        implements LibroAdaptador.Escuchador
 {
     private SesionUsuario sesion;
     private LibroRepositorio repositorio;
     private LibroAdaptador adaptador;
     private TextView tvVacio;
-    private LiveData<List<Libro>> fuente;
+    private ControladorBusqueda<Libro> controladorBusqueda;
 
     @Override
     protected void onCreate(Bundle savedInstanceState)
@@ -35,6 +33,7 @@ public class ListaLibrosActivity extends AppCompatActivity implements LibroAdapt
         super.onCreate(savedInstanceState);
 
         sesion = new SesionUsuario(this);
+
         if (!sesion.haySesion())
         {
             startActivity(new Intent(this, MainActivity.class));
@@ -48,56 +47,85 @@ public class ListaLibrosActivity extends AppCompatActivity implements LibroAdapt
         adaptador = new LibroAdaptador(this);
         tvVacio = findViewById(R.id.tvVacio);
 
-        TextView tvTitulo = findViewById(R.id.tvTitulo);
-        tvTitulo.setText(sesion.esAdministrador() ? "Libros" : "Mis libros");
+        configurarEncabezado();
+        configurarListado();
+        configurarBotonNuevo();
+        configurarBusqueda();
+    }
 
-        RecyclerView rv = findViewById(R.id.rvLibros);
-        rv.setLayoutManager(new LinearLayoutManager(this));
-        rv.setAdapter(adaptador);
+    private void configurarEncabezado()
+    {
+        TextView tvTitulo = findViewById(R.id.tvTitulo);
+        TextView tvSubtitulo = findViewById(R.id.tvSubtitulo);
 
         if (sesion.esAdministrador())
         {
-            View fab = findViewById(R.id.fabNuevo);
-            fab.setVisibility(View.VISIBLE);
-            fab.setOnClickListener(v ->
-                    startActivity(new Intent(this, FormularioLibroActivity.class)));
+            tvTitulo.setText("Libros");
+            tvSubtitulo.setText("Administra los libros del catálogo");
         }
-
-        TextInputEditText etBuscar = findViewById(R.id.etBuscar);
-        etBuscar.addTextChangedListener(new TextWatcher()
+        else
         {
-            @Override
-            public void beforeTextChanged(CharSequence s, int inicio, int cuenta, int despues) { }
-
-            @Override
-            public void onTextChanged(CharSequence s, int inicio, int antes, int cuenta)
-            {
-                cargar(s.toString());
-            }
-
-            @Override
-            public void afterTextChanged(Editable s) { }
-        });
-
-        cargar("");
+            tvTitulo.setText("Mis libros");
+            tvSubtitulo.setText("Consulta los libros de tus préstamos");
+        }
     }
 
-    // Cambia la fuente de datos según el texto buscado y el rol
-    private void cargar(String texto)
+    private void configurarListado()
     {
-        if (fuente != null)
+        RecyclerView rv = findViewById(R.id.rvLibros);
+        rv.setLayoutManager(new LinearLayoutManager(this));
+        rv.setAdapter(adaptador);
+    }
+
+    private void configurarBotonNuevo()
+    {
+        View fab = findViewById(R.id.fabNuevo);
+
+        if (sesion.esAdministrador())
         {
-            fuente.removeObservers(this);
+            fab.setVisibility(View.VISIBLE);
+            fab.setOnClickListener(v ->
+                    startActivity(new Intent(this, FormularioLibroActivity.class))
+            );
         }
+        else
+        {
+            fab.setVisibility(View.GONE);
+        }
+    }
 
-        fuente = sesion.esAdministrador()
-                ? repositorio.buscar(texto)
-                : repositorio.buscarDeUsuario(sesion.claveUsuario(), texto);
+    private void configurarBusqueda()
+    {
+        TextInputLayout tilBuscar = findViewById(R.id.tilBuscar);
+        TextInputEditText etBuscar = findViewById(R.id.etBuscar);
 
-        fuente.observe(this, lista -> {
-            adaptador.submitList(lista);
-            tvVacio.setVisibility(lista.isEmpty() ? View.VISIBLE : View.GONE);
-        });
+        tilBuscar.setHint("Buscar por título");
+        tilBuscar.setStartIconDrawable(R.drawable.ic_buscar);
+
+        controladorBusqueda = new ControladorBusqueda<>(
+                this,
+                etBuscar,
+                texto -> sesion.esAdministrador()
+                        ? repositorio.buscar(texto)
+                        : repositorio.buscarDeUsuario(sesion.claveUsuario(), texto),
+                (lista, texto) -> {
+                    adaptador.submitList(lista);
+
+                    if (lista.isEmpty())
+                    {
+                        tvVacio.setText(
+                                texto.isEmpty()
+                                        ? "No hay libros disponibles"
+                                        : "No se encontraron libros"
+                        );
+                        tvVacio.setVisibility(View.VISIBLE);
+                    }
+                    else
+                    {
+                        tvVacio.setVisibility(View.GONE);
+                    }
+                }
+        );
     }
 
     @Override
